@@ -1,0 +1,38 @@
+﻿@using MvcOnlineTicariOtomasyon.Models.Classes
+@model List<Urun>
+@{
+    ViewBag.Title = "ToplamDesktop";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<br />
+<h2>ÜRÜNLER</h2>
+<br />
+<table  class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            
+            <th>ÜRÜN</th>
+            <th>MARKA</th>
+            <th>MODEL</th>
+            <th>STOK</th>           
+            <th>KATEGORİ</th>
+            <th>ÜRÜN ADRES</th>
+            <th>GÖRSEL</th>
+
+        </tr>
+    </thead>
+    @foreach (var u in Model)
+    {
+        <tr>            
+            <td>@u.UrunAdi</td>
+            <td>@u.Marka</td>
+            <td>@u.Model</td>
+            <td>@u.Stok</td>            
+            <td>@u.Kategori.KategoriAd</td>
+            <td>@u.UrunAdres</td>
+            <td>@u.UrunGorsel</td>
+        </tr>
+
+    }
+</table>

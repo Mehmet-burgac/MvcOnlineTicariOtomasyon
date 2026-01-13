@@ -16,11 +16,13 @@ namespace MvcOnlineTicariOtomasyon.Controllers
             var degerler = a.Departmans.Where(x=>x.Durum==true).ToList();
             return View(degerler);
         }
+        [SessionRoleAuthorize(Roles = "A,U")]
         [HttpGet]
         public ActionResult DepartmanEkle()
         {
             return View();
         }
+        [SessionRoleAuthorize(Roles = "A,U")]
         [HttpPost] 
         public ActionResult DepartmanEkle(Departman d)
         {

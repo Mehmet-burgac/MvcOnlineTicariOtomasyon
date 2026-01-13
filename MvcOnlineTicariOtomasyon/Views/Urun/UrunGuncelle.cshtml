@@ -1,0 +1,267 @@
+﻿@model MvcOnlineTicariOtomasyon.Models.ViewModels.UrunGuncelleVM
+
+@using System.IO
+@using System.Web
+
+@{
+    ViewBag.Title = "Ürün Güncelle";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    // Sanal yol → fiziksele; asla fizikselden sanala replace yapmayın
+    var baseVirtual = "~/Uploads/Documents/" + Model.Urun.Urunid;                 // ör: ~/Uploads/Documents/4
+    var dir = Server.MapPath(baseVirtual);                                   // fiziksel klasör
+    var files = Directory.Exists(dir) ? Directory.GetFiles(dir) : new string[0];
+}
+
+<h2 class="mb-3">Ürün Güncelle</h2>
+
+@using (Html.BeginForm("UrunGuncelle", "Urun", FormMethod.Post,
+        new { enctype = "multipart/form-data", @class = "form-group" }))
+{
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Urun.Urunid)
+
+    @* --- Temel Alanlar --- *@
+    @Html.LabelFor(x => x.Urun.UrunAdi)
+    @Html.TextBoxFor(x => x.Urun.UrunAdi, new { @class = "form-control" })
+    <br />
+
+    @Html.LabelFor(x => x.Urun.Marka)
+    @Html.TextBoxFor(x => x.Urun.Marka, new { @class = "form-control" })
+    <br />
+
+    @Html.LabelFor(x => x.Urun.Model)
+    @Html.TextBoxFor(x => x.Urun.Model, new { @class = "form-control" })
+    <br />
+
+    @Html.LabelFor(x => x.Urun.Stok)
+    @Html.TextBoxFor(x => x.Urun.Stok, new { @class = "form-control", type = "number", min = "0" })
+    <br />
+
+    @* --- Kategori (Kademeli seçim) --- *@
+    <label class="form-label">Kategori</label>
+    @Html.HiddenFor(x => x.Urun.Kategoriid, new { id = "Kategoriid" })
+
+    <input type="text" id="catPath" class="form-control mb-2" readonly />
+
+    <div id="catSelects" class="d-flex flex-wrap gap-2"></div>
+    <small id="catHint" class="text-muted">
+        Mevcut kategori yukarıda. Değiştirmek için “Kategoriyi değiştir / sıfırla”ya basın.
+    </small>
+    <div class="mt-2">
+        <button type="button" id="resetCat" class="btn btn-light btn-sm">
+            Kategoriyi değiştir / sıfırla
+        </button>
+    </div>
+    <br />
+    <div class="form-group">
+        @Html.LabelFor(x => x.LocationId, "Konum")
+        @Html.DropDownListFor(x => x.LocationId,
+                              Model.LocationList,
+                              "Seçiniz...",
+                              new { @class = "form-control" })
+    </div>
+
+    <hr />
+
+    @* bool ise CheckBox daha doğru *@
+    <!--@Html.LabelFor(x => x.Urun.Durum)
+    @Html.CheckBoxFor(x => x.Urun.Durum, new { @class = "form-check-input", style = "margin-left:8px" })-->
+    <br />
+
+
+
+    @Html.LabelFor(x => x.Urun.SeriNo)
+    @Html.TextBoxFor(x => x.Urun.SeriNo, new { @class = "form-control" })
+    <br />
+
+    @Html.LabelFor(x => x.Urun.UrunAdres)
+    @Html.TextBoxFor(x => x.Urun.UrunAdres, new { @class = "form-control" })
+    <br />
+
+    @* Mevcut dokümanlar *@
+    <label>Mevcut Dokümanlar</label>
+    if (!files.Any())
+    {
+        <div class="text-muted">Kayıtlı dosya yok.</div>
+    }
+    else
+    {
+        <ul class="mb-2">
+            @foreach (var p in files)
+            {
+                var name = Path.GetFileName(p);
+                // Doğru sanal yol
+                var relVPath = VirtualPathUtility.ToAbsolute("~/Uploads/Documents/" + Model.Urun.Urunid + "/" + name);
+                <li>
+                    <a href="@Url.Content(relVPath)" target="_blank">@name</a>
+                    @using (Html.BeginForm("DosyaSil", "Urun",
+                            new { id = Model.Urun.Urunid, name = name },
+                            FormMethod.Post,
+                            new { onsubmit = "return confirm('Bu dosyayı silmek istiyor musunuz?');", style = "display:inline" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-link btn-sm text-danger" type="submit">sil</button>
+                    }
+                </li>
+            }
+        </ul>
+    }
+
+    @* Tek görsel alanı *@
+    <label>Görsel</label>
+    <input type="file" name="UrunGorselFile" accept="image/*" class="form-control" />
+
+    @* İsteğe bağlı açıklama *@
+    if (Html.ViewData.ModelMetadata.Properties.Any(p => p.PropertyName == "Description"))
+    {
+        @Html.LabelFor(x => x.Urun.Description)
+        @Html.TextAreaFor(x => x.Urun.Description, new { @class = "form-control", rows = 3 })
+        <br />
+    }
+
+    @* --- Çoklu Dosya Yükleme (Drag & Drop) --- *@
+    <label class="form-label d-block">File(s) <small>(10 MB max)</small></label>
+    <input type="file" id="files" name="files" multiple accept=".jpg,.jpeg,.png,.gif,.pdf" hidden />
+    <div id="dropArea" class="dropzone">
+        <div><strong>Drag &amp; drop</strong> your file here, or</div>
+        <button type="button" id="btnPick" class="btn btn-light mt-2">Dosyaları Seç</button>
+        <div id="fileInfo" class="mt-2 text-muted">Dosya seçilmedi</div>
+    </div>
+
+    <hr />
+    <button class="btn btn-primary">Kaydet</button>
+}
+
+@section Scripts{
+    <script src="~/Scripts/jquery-3.6.0.min.js"></script>
+    <script>
+/* ====== KATEGORİ: Kademeli combobox (GÜNCELLE) ====== */
+$(function () {
+  var $wrap = $("#catSelects");
+
+  var currentCatId = @Model.Urun.Kategoriid; // sayısal olduğu varsayılır
+  if (currentCatId && currentCatId > 0) {
+    $.get('@Url.Action("CatPath","Kategori")', { id: currentCatId }, function (p) {
+      $('#catPath').val(p || 'Kategori seçilmedi');
+    });
+  } else {
+    $('#catPath').val('Kategori seçilmedi');
+  }
+
+  function createSelect(level){
+    var $sel = $('<select class="form-control mb-2"></select>')
+      .attr('data-level', level)
+      .append('<option value="">— Seç —</option>');
+    // her reset’te tek select gözüksün
+    $wrap.empty().append($sel);
+    $sel.on('change', function(){ onChange($(this)); });
+    return $sel;
+  }
+
+  function setSelection(id){
+    if (id) {
+      $('#Kategoriid').val(id);
+      $.get('@Url.Action("CatPath","Kategori")', { id:id }, function(p){
+        $('#catPath').val(p || 'Kategori seçilmedi');
+      });
+    } else {
+      $('#catPath').val('Kategori seçilmedi'); // hidden’ı zorla silmiyoruz
+    }
+  }
+
+  function onChange($sel){
+    var id = $sel.val();
+    if(!id){ setSelection(null); return; }
+
+    setSelection(id);
+    $.getJSON('@Url.Action("CatChildren","Kategori")', { parentId:id }, function(kids){
+      if(kids && kids.length){
+        var $next = createSelect(parseInt($sel.data('level'),10)+1);
+        kids.forEach(function(k){ $next.append($('<option/>',{value:k.id, text:k.text})); });
+        $('#catHint').text('Alt kategori seçebilirsiniz.');
+      } else {
+        $wrap.empty();
+        $('#catHint').text('Seçim tamamlandı.');
+      }
+    });
+  }
+
+  function loadRoots(){
+    $.getJSON('@Url.Action("CatRoots","Kategori")', function(roots){
+      var $root = createSelect(0);
+      roots.forEach(function(r){ $root.append($('<option/>',{value:r.id, text:r.text})); });
+      $('#catHint').text('Kök kategori seçin (değiştirmek istiyorsanız).');
+    });
+  }
+
+  $('#resetCat').on('click', function(){ loadRoots(); });
+});
+    </script>
+
+    <script>
+        /* ====== Drag & Drop Dosya Alanı ====== */
+        (function () {
+            var drop = document.getElementById('dropArea');
+            var input = document.getElementById('files');
+            var btn = document.getElementById('btnPick');
+            var info = document.getElementById('fileInfo');
+            var MAX = 10 * 1024 * 1024; // 10 MB
+
+            function updateInfo(files) {
+                if (!files || !files.length) { info.textContent = 'Dosya seçilmedi'; return; }
+                var names = [], tooBig = false;
+                for (var i = 0; i < files.length; i++) {
+                    names.push(files[i].name + ' (' + Math.round(files[i].size / 1024) + ' KB)');
+                    if (files[i].size > MAX) tooBig = true;
+                }
+                info.textContent = names.join(', ');
+                if (tooBig) info.textContent += '  —  ⚠ 10 MB sınırı aşılan dosya var!';
+            }
+
+            btn.addEventListener('click', function () { input.click(); });
+            input.addEventListener('change', function () { updateInfo(this.files); });
+
+            ['dragenter', 'dragover'].forEach(function (evt) {
+                drop.addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); drop.classList.add('dragover'); }, false);
+            });
+            ['dragleave', 'drop'].forEach(function (evt) {
+                drop.addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); drop.classList.remove('dragover'); }, false);
+            });
+            drop.addEventListener('drop', function (e) {
+                e.preventDefault(); e.stopPropagation();
+
+                // DataTransfer ctor bazı tarayıcılarda kısıtlı olabilir: mümkünse e.dataTransfer’i direkt kullan
+                try {
+                    if (window.DataTransfer) {
+                        var dt = new DataTransfer();
+                        Array.from(e.dataTransfer.files).forEach(function (f) { dt.items.add(f); });
+                        input.files = dt.files;
+                    } else {
+                        input.files = e.dataTransfer.files;
+                    }
+                } catch (ex) {
+                    input.files = e.dataTransfer.files;
+                }
+
+                updateInfo(input.files);
+            });
+        })();
+    </script>
+}
+
+<style>
+    /* basit dropzone görünümü */
+    .dropzone {
+        border: 2px dashed #ccc;
+        border-radius: 8px;
+        padding: 18px;
+        text-align: center;
+    }
+
+        .dropzone.dragover {
+            border-color: #888;
+            background: #f8f8f8;
+        }
+</style>

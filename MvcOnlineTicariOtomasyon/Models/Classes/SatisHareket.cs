@@ -13,7 +13,7 @@ namespace MvcOnlineTicariOtomasyon.Models.Classes
         public int Satisid { get; set; }
         public DateTime Tarih { get; set; }
         public int Adet { get; set; }
-        public decimal Fiyat { get; set; }
+        public int SeriNo { get; set; }
         public decimal ToplamTutar { get; set; }
 
         public int Urunid { get; set; }

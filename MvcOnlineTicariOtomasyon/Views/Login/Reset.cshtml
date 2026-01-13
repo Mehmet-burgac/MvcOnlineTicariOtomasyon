@@ -1,0 +1,14 @@
+﻿@{ Layout = "~/Views/Shared/_Layout.cshtml"; ViewBag.Title = "Şifre Sıfırla"; }
+<h2>Yeni Şifre</h2>
+@using (Html.BeginForm("Reset", "Login", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="token" value="@ViewBag.Token" />
+    <input type="password" name="yeniSifre" placeholder="Yeni şifre" required />
+    <input type="password" name="yeniSifreTekrar" placeholder="Yeni şifre (tekrar)" required />
+    <button type="submit">Şifreyi Güncelle</button>
+}
+@if (!ViewData.ModelState.IsValid)
+{
+    <div style="color:#f88">@Html.ValidationSummary(true)</div>
+}

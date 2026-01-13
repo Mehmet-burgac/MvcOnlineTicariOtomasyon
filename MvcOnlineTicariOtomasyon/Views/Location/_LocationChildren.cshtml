@@ -1,0 +1,25 @@
+﻿@model IEnumerable<MvcOnlineTicariOtomasyon.Models.Classes.Location>
+
+@{
+    var level = (int)ViewBag.Level;
+}
+
+@foreach (var loc in Model)
+{
+    <tr class="loc-row" data-id="@loc.Id" data-parent="@loc.ParentId" data-level="@level">
+        <td style="padding-left:@(level * 20)px">
+            <a href="#" class="toggle-node" data-id="@loc.Id" data-level="@level" data-expanded="false">▶</a>
+            <span class="ms-1">@loc.Name</span>
+        </td>
+        <td>
+            <a class="btn btn-sm btn-success" href="@Url.Action("Create","Location", new { parentId = loc.Id })">Alt Ekle</a>
+            <a class="btn btn-sm btn-warning" href="@Url.Action("Edit","Location", new { id = loc.Id })">Düzenle</a>
+            @using (Html.BeginForm("Delete", "Location", FormMethod.Post, new { onsubmit = "return confirm('Silinsin mi?');", @class = "d-inline" }))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@loc.Id" />
+                <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+            }
+        </td>
+    </tr>
+}

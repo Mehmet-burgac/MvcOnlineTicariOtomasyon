@@ -1,0 +1,8 @@
+﻿@{ Layout = "~/Views/Shared/_Layout.cshtml"; ViewBag.Title = "Sıfırlama Talebi"; }
+<h2>Talebiniz alındı</h2>
+<p>Eğer kullanıcı mevcutsa sıfırlama bağlantısı oluşturuldu.</p>
+@if (ViewBag.ResetLink != null)
+{
+    <p style="margin-top:10px"><strong>Geliştirici linki:</strong> <a href="@ViewBag.ResetLink">@ViewBag.ResetLink</a></p>
+}
+<p><a href="@Url.Action("Index","Login")">Girişe dön</a></p>

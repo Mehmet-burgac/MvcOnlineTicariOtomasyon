@@ -1,0 +1,66 @@
+﻿@model IEnumerable<MvcOnlineTicariOtomasyon.Models.Classes.IPlist>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<br />
+<h2 class="mb-3" style="text-align:center; margin:1rem 0; color:red">@(ViewBag.CurrentLocation ?? "Tüm IP Adresleri")</h2>
+<br />
+
+<table id="tbl1" class="table table-bordered table-striped" style="font-size:20px;">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>KONUM</th>
+            <th>EKİPMAN ADI</th>
+            <th>IP ADRES</th>
+            <th>CİHAZ ADI</th>
+            <th>AÇIKLAMA</th>
+            <th>TARİH</th>
+            <th>VLAN LİSTESİ</th>
+            <th>Güncelle</th>
+
+
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.ID</td>
+                <td>@u.Locations</td>
+                <td>@u.Equipment_Name</td>
+                <td>@u.IP_Adress</td>
+                <td>@u.Device_Name</td>
+                <td>@u.Description</td>
+                <td>@u.Tarih.ToString("dd.MM.yyyy HH:mm:ss")</td>
+                <td>@u.VLan_List</td>
+                <td> <a href="/HSPMIPLIST/IPGetir/@u.ID" class="btn btn-warning">Güncelle</a> </td>
+
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a href="/HSPMIPLIST/YeniIP/" class="btn btn-info m-3">YENİ IP EKLE</a>
+<script src="//ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+
+<link href="https://cdn.datatables.net/1.10.15/css/dataTables.bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdn.datatables.net/responsive/2.1.1/css/responsive.bootstrap.min.css" rel="stylesheet" />
+<script src="https://cdn.datatables.net/1.10.15/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.15/js/dataTables.bootstrap4.min.js"></script>
+
+@section scripts{
+    <style>
+        #tbl1 th {
+            font-weight: bold !important;
+        }
+    </style>
+    <script>
+
+        $(document).ready(function () {
+            $('#tbl1').DataTable();
+        });
+    </script>
+}

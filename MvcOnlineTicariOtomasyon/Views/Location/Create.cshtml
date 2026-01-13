@@ -1,0 +1,31 @@
+﻿@model MvcOnlineTicariOtomasyon.Models.Classes.Location
+
+@{
+    ViewBag.Title = "Yeni Konum Ekle";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2 class="mb-3" style="text-align:center; margin:1rem 0; color:red">Yeni Konum Ekle</h2>
+
+@using (Html.BeginForm("Create", "Location", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-group">
+        <label>Üst Lokasyon</label>
+        @Html.DropDownListFor(x => x.ParentId,
+            (List<SelectListItem>)ViewBag.ParentList,
+            "— (Yok) —",
+            new { @class = "form-control" })
+        <small class="form-text text-muted">Boş bırakırsan kök lokasyon olur.</small>
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.Name, "Lokasyon Adı")
+        @Html.TextBoxFor(m => m.Name, new { @class = "form-control", placeholder = "Örn: Kat 1 / Oda 201" })
+    </div>
+
+    <button type="submit" class="btn btn-success">Kaydet</button>
+    @*<button type="submit" name="saveAndNew" value="true" class="btn btn-primary">Kaydet & Yeni</button>*@
+    <a href="@Url.Action("Index","Location")" class="btn btn-secondary">Geri</a>
+}

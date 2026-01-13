@@ -78,13 +78,15 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
         <div class="list_of_members">
 
-            <div class="sales" style="background-color:#1abc9c;">
+            <div class="orders"
+                 style="background-color: #95a5a6; cursor: pointer;" 
+                 href='@Url.Action("ToplamDesktop","istatistik")'>
 
                 <div class="icon-text">
 
                     <h3>@ViewBag.d1</h3>
 
-                    <p>TOPLAM YEDEK</p>
+                    <p>TÜM YEDEKLER</p>
 
                 </div>
 
@@ -92,7 +94,8 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
             </div>
 
-            <div class="new-users" style="background-color:#2ecc71" onclick="window.location.href='/istatistik/ToplamDesktop'">
+            <div class="orders" style="background-color: #95a5a6; cursor: pointer;"
+                 onclick="location.href='@Url.Action("ToplamDesktop","istatistik", new { KategoriID = 3 })'">
 
                 <div class="icon-text">
 
@@ -106,7 +109,9 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
             </div>
 
-            <div class="orders" style="background-color:#3498db" onclick="window.location.href='/istatistik/ToplamDesktop'">
+            <div class="orders" style="background-color: #95a5a6; cursor: pointer;" 
+
+                 onclick="location.href='@Url.Action("ToplamDesktop","istatistik", new { KategoriID = 27 })'">
 
                 <div class="icon-text">
 
@@ -120,7 +125,10 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
             </div>
 
-            <div class="visitors" style="background-color:#9b59b6" onclick="window.location.href='/istatistik/ToplamDesktop'">
+            <div class="visitors"
+                 style="background-color: #95a5a6; cursor: pointer;" 
+
+                 onclick="location.href='@Url.Action("ToplamDesktop","istatistik", new { KategoriID = 10 })'">
 
                 <div class="icon-text">
 
@@ -145,7 +153,10 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
         <div class="list_of_members">
 
-            <div class="sales" style="background-color:#16a085" onclick="window.location.href='/istatistik/ToplamDesktop'">
+            <div class="sales"
+                  style="background-color: #95a5a6; cursor: pointer;" 
+
+                  onclick="location.href='@Url.Action("ToplamDesktop","istatistik", new { KategoriID = 2 })'">
 
                 <div class="icon-text">
 
@@ -159,7 +170,10 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
             </div>
 
-            <div class="new-users" style="background-color:#27ae60" onclick="window.location.href='/istatistik/ToplamDesktop'">
+            <div class="new-users" 
+                  style="background-color: #95a5a6; cursor: pointer;" 
+
+                  onclick="location.href='@Url.Action("ToplamDesktop","istatistik", new {KategoriID = 1 })'">
 
                 <div class="icon-text">
 
@@ -173,13 +187,16 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
             </div>
 
-            <div class="orders" style="background-color:#2980b9" onclick="window.location.href='/istatistik/ToplamDesktop'">
+            <div class="orders" 
+                  style="background-color: #95a5a6; cursor: pointer;" 
+
+                  onclick="location.href='@Url.Action("ToplamDesktop","istatistik", new { KategoriID = 4 })'">
 
                 <div class="icon-text">
 
                     <h3>@ViewBag.d7</h3>
 
-                    <p>TOPLAM MOXA SWİTCH</p>
+                    <p>TOPLAM POWER SUPPLY</p>
 
                 </div>
 
@@ -187,13 +204,14 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
             </div>
 
-            <div class="visitors" style="background-color:#8e44ad" onclick="window.location.href='/istatistik/ToplamDesktop'">
+            <div class="visitors" style="background-color: #95a5a6; cursor: pointer;"
+                  onclick="location.href='@Url.Action("ToplamDesktop","istatistik", new { KategoriID = 5 })'">
 
                 <div class="icon-text">
 
                     <h3>@ViewBag.d8</h3>
 
-                    <p>KLAVYE-MOUSE SET</p>
+                    <p>TOPLAM KABLO</p>
 
                 </div>
 
@@ -213,13 +231,14 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
         <div class="list_of_members">
 
-            <div class="sales" style="background-color:#f1c40f" onclick="window.location.href='/istatistik/ToplamDesktop'">
+            <div class="sales" style="background-color: #95a5a6; cursor: pointer; "
+                 onclick="location.href='@Url.Action("ToplamDesktop","istatistik", new { KategoriID = 6})'">
 
                 <div class="icon-text">
 
                     <h3>@ViewBag.d9</h3>
 
-                    <p>POWER SUPPLY</p>
+                    <p>TOPLAM CLIENT</p>
 
                 </div>
 
@@ -227,25 +246,26 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
             </div>
 
-            <div class="new-users" style="background-color:#e67e22" onclick="window.location.href='/istatistik/ToplamDesktop'">
-
-                <div class="icon-text">
-
-                    <h3>@ViewBag.d12</h3>
-
-                    <p>SERVER GÜÇ KAYNAĞI</p>
-
-                </div>
-
-                <div class="clearfix"></div>
-
-            </div>
-
-            <div class="orders" style="background-color:#e74c3c" onclick="window.location.href='/istatistik/ToplamDesktop'">
+            <div class="new-users" style="background-color: #95a5a6; cursor: pointer; "
+                  onclick="location.href='@Url.Action("ToplamDesktop","istatistik", new { KategoriID = 8 })'">
 
                 <div class="icon-text">
 
                     <h3>@ViewBag.d10</h3>
+
+                    <p>STORAGE</p>
+
+                </div>
+
+                <div class="clearfix"></div>
+
+            </div>
+
+            <div class="orders" style="background-color:#95a5a6" onclick="window.location.href='/istatistik/ToplamDesktop'">
+
+                <div class="icon-text">
+
+                    <h3>@ViewBag.d11</h3>
 
                     <p>SERVER RAM</p>
 
@@ -259,7 +279,7 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
                 <div class="icon-text">
 
-                    <h3>@ViewBag.d11</h3>
+                    <h3>@ViewBag.d12</h3>
 
                     <p>SERVER DİSK</p>
 
@@ -281,7 +301,7 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
         <div class="list_of_members">
 
-            <div class="sales" style="background-color:#f39c12" onclick="window.location.href='/istatistik/ToplamDesktop'">
+            <div class="sales" style="background-color: #95a5a6;  " onclick="window.location.href='/istatistik/ToplamDesktop'">
 
                 <div class="icon-text">
 
@@ -295,7 +315,7 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
             </div>
 
-            <div class="new-users" style="background-color:#d35400" onclick="window.location.href='/istatistik/ToplamDesktop'">
+            <div class="new-users" style="background-color: #95a5a6;  " onclick="window.location.href='/istatistik/ToplamDesktop'">
 
                 <div class="icon-text">
 
@@ -308,8 +328,9 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
                 <div class="clearfix"></div>
 
             </div>
+            
 
-            <div class="orders" style="background-color:#c0392b" onclick="window.location.href='/istatistik/ToplamDesktop'">
+            <div class="orders" style="background-color: #95a5a6; " onclick="window.location.href='/istatistik/ToplamDesktop'">
 
                 <div class="icon-text">
 
@@ -323,7 +344,7 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
             </div>
 
-            <div class="visitors" style="background-color: #d35400" onclick="window.location.href='/istatistik/ToplamDesktop'">
+            <div class="visitors" style="background-color: #95a5a6" onclick="window.location.href='/istatistik/ToplamDesktop'">
 
                 <div class="icon-text">
 
@@ -344,7 +365,7 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
         <div class="list_of_members">
 
-            <div class="sales" style="background-color:#7f8c8d" onclick="window.location.href='/istatistik/ToplamDesktop'">
+            <div class="new-users" style="background-color: #95a5a6" onclick="window.location.href='/istatistik/ToplamDesktop'">
 
                 <div class="icon-text">
 
@@ -358,7 +379,7 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 
             </div>
 
-            <div class="new-users" style="background-color: #c0392b" onclick="window.location.href='/istatistik/ToplamDesktop'">
+            <div class="visitors" style="background-color: #95a5a6" onclick="window.location.href='/istatistik/ToplamDesktop'">
 
                 <div class="icon-text">
 

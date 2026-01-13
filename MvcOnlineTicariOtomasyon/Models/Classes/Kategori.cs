@@ -9,13 +9,13 @@ namespace MvcOnlineTicariOtomasyon.Models.Classes
 {
     public class Kategori
     {
-        [Key]
         public int KategoriID { get; set; }
-
-        [Column(TypeName = "Varchar")]
-        [StringLength(30)]
         public string KategoriAd { get; set; }
 
-        public ICollection<Urun> Uruns { get; set; }
+        public int? ParentKategoriID { get; set; }
+        public virtual Kategori Parent { get; set; }
+        public virtual ICollection<Kategori> Children { get; set; } = new List<Kategori>();
+
+        public virtual ICollection<Urun> Uruns { get; set; } = new List<Urun>();
     }
 }

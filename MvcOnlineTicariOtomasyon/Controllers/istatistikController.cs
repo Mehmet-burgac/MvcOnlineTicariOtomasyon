@@ -1,102 +1,112 @@
 ﻿using MvcOnlineTicariOtomasyon.Models.Classes;
-using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Web;
 using System.Web.Mvc;
+using System.Data.Entity;
+using System.Collections.Generic;
 
 namespace MvcOnlineTicariOtomasyon.Controllers
 {
+    [Authorize]
     public class istatistikController : Controller
     {
-        // GET: istatistik
-        Context c = new Context();
+        private readonly Context c = new Context();
+
+        [HttpGet]
         public ActionResult Index()
         {
-            var deger1 = c.Uruns.Sum(x => x.Stok).ToString();
-            ViewBag.d1 = deger1;
-            var deger2 = c.Uruns.Count(x => x.UrunAdi == "Switch").ToString();
-            ViewBag.d2 = deger2;
-            var deger3 = c.Uruns.Where(x => x.UrunAdi == "Askı Aparatı").Sum(x => x.Stok).ToString();
-            ViewBag.d3 = deger3;
-            var deger4 = c.Uruns.Count(x => x.UrunAdi == "KVM").ToString();
-            ViewBag.d4 = deger4;
-            var deger5 = c.Uruns.Where(x => x.UrunAdi == "Monitör")
-                                .Select(x => (int?)x.Stok) // Nullable tür ile çalış
-                                .Sum() ?? 0; // Eğer sonuç null ise 0 döner
-            ViewBag.d5 = deger5;
-            var deger6 = c.Uruns.Where(x => x.UrunAdi == "Desktop")
-                                .Select(x => (int?)x.Stok) // Nullable tür ile çalış
-                                .Sum() ?? 0; // Eğer sonuç null ise 0 döner
-            ViewBag.d6 = deger6;
-            var deger7 = c.Uruns.Where(x => x.UrunAdi == "Moxa Switch")
-                                .Select(x => (int?)x.Stok)
-                                .Sum() ?? 0;
-            ViewBag.d7 = deger7;
-
-            var deger8 = c.Uruns.Where(x => x.UrunAdi == "Klavye-Mouse Set")
-                    .Select(x => (int?)x.Stok)
-                    .Sum() ?? 0;
-            ViewBag.d8 = deger8;
-
-            var deger9 = c.Uruns.Where(x => x.UrunAdi == "Power Supply")
-                                 .Select(x => (int?)x.Stok)
-                                 .Sum() ?? 0;
-            ViewBag.d9 = deger9;
-
-            var deger10 = c.Uruns.Where(x => x.UrunAdi == "Server Güç Kaynağı")
-                     .Select(x => (int?)x.Stok)
-                     .Sum() ?? 0;
-            ViewBag.d10 = deger10;
-
-            var deger11 = c.Uruns.Where(x => x.UrunAdi == "Server Ram")
-                     .Select(x => (int?)x.Stok)
-                     .Sum() ?? 0;
-            ViewBag.d11 = deger11;
-
-            var deger12 = c.Uruns.Where(x => x.UrunAdi == "Server Ram")
-                                 .Select(x => (int?)x.Stok)
-                                 .Sum() ?? 0;
-            ViewBag.d12 = deger12;
-
-            var deger13 = c.Uruns.Where(x => x.UrunAdi == "El Terminali")
-                                 .Select(x => (int?)x.Stok)
-                                 .Sum() ?? 0;
-            ViewBag.d13 = deger13;
-
-            var deger14 = c.Uruns.Where(x => x.UrunAdi == "Accesponint")
-                     .Select(x => (int?)x.Stok)
-                     .Sum() ?? 0;
-            ViewBag.d14 = deger14;
-
-            var deger15 = c.Uruns.Where(x => x.UrunAdi == "HDMI Kablo")
-                                 .Select(x => (int?)x.Stok)
-                                    .Sum() ?? 0;
-            ViewBag.d15 = deger15;
-
-            var deger16 = c.Uruns.Where(x => x.UrunAdi == "Pachtcord Kablo")
-                     .Select(x => (int?)x.Stok)
-                        .Sum() ?? 0;
-            ViewBag.d16 = deger16;
-
-            var deger17 = c.Uruns.Where(x => x.UrunAdi == "Fiber Kablo")
-                                 .Select(x => (int?)x.Stok)
-                                 .Sum() ?? 0;
-            ViewBag.d17 = deger17;
-
-            var deger18 = c.Uruns.Where(x => x.UrunAdi == "Tablet")
-                                 .Select(x => (int?)x.Stok)
-                                 .Sum() ?? 0;
-            ViewBag.d18 = deger18;
-
-
+            ViewBag.d1 = c.Uruns.Count(u => u.Durum);
+            // Örnek sayaçlar:
+            ViewBag.d2 = c.Uruns.Include(u => u.Kategori)
+                                .Count(u => u.Durum && u.Kategori.KategoriAd.ToUpper() == "SWİTCH");
+            ViewBag.d3 = c.Uruns.Include(u => u.Kategori)
+                                .Count(u => u.Durum && u.Kategori.KategoriAd.ToUpper() == "ASKI APARATI");
+            ViewBag.d4 = c.Uruns.Include(u => u.Kategori)
+                                .Count(u => u.Durum && u.Kategori.KategoriAd.ToUpper() == "KVM");
+            ViewBag.d5 = c.Uruns.Include(u => u.Kategori)
+                                .Count(u => u.Durum && u.Kategori.KategoriAd.ToUpper() == "MONİTÖR");
+            ViewBag.d6 = c.Uruns.Include(u => u.Kategori)
+                                .Count(u => u.Durum && u.Kategori.KategoriAd.ToUpper() == "DESKTOP");
+            ViewBag.d7 = c.Uruns.Include(u => u.Kategori)
+                                .Count(u => u.Durum && u.Kategori.KategoriAd.ToUpper() == "POWER SUPPLY");
+            ViewBag.d8 = c.Uruns.Include(u => u.Kategori)
+                                .Count(u => u.Durum && u.Kategori.KategoriAd.ToUpper() == "KABLO");
+            ViewBag.d9 = c.Uruns.Include(u => u.Kategori)
+                                .Count(u => u.Durum && u.Kategori.KategoriAd.ToUpper() == "CLIENT");
+            ViewBag.d10 = c.Uruns.Include(u => u.Kategori)
+                                .Count(u => u.Durum && u.Kategori.KategoriAd.ToUpper() == "STORAGE");
+            ViewBag.d11 = c.Uruns.Include(u => u.Kategori)
+                               .Count(u => u.Durum && u.Kategori.KategoriAd.ToUpper() == "SERVER RAM");
+            ViewBag.d12 = c.Uruns.Include(u => u.Kategori)
+                              .Count(u => u.Durum && u.Kategori.KategoriAd.ToUpper() == "SERVER DİSK");
+            ViewBag.d13 = c.Uruns.Include(u => u.Kategori)
+                              .Count(u => u.Durum && u.Kategori.KategoriAd.ToUpper() == "EL TERMİNALİ");
+            ViewBag.d14 = c.Uruns.Include(u => u.Kategori)
+                              .Count(u => u.Durum && u.Kategori.KategoriAd.ToUpper() == "ACCESPOİNT");
+            ViewBag.d15 = c.Uruns.Include(u => u.Kategori)
+                              .Count(u => u.Durum && u.Kategori.KategoriAd.ToUpper() == "HDMI KABLO");
+            ViewBag.d16 = c.Uruns.Include(u => u.Kategori)
+                              .Count(u => u.Durum && u.Kategori.KategoriAd.ToUpper() == "PATCHCORD KABLO");
+            ViewBag.d17 = c.Uruns.Include(u => u.Kategori)
+                              .Count(u => u.Durum && u.Kategori.KategoriAd.ToUpper() == "FİBER KABLO");
+            ViewBag.d18 = c.Uruns.Include(u => u.Kategori)
+                              .Count(u => u.Durum && u.Kategori.KategoriAd.ToUpper() == "TABLET");
             return View();
         }
-        public ActionResult ToplamDesktop()
-        {
-            var desktopList = c.Uruns.Where(x => x.Kategoriid == 3).ToList(); // KategoriID = 1 olanları getir
-            return View(desktopList);
-        }
 
+        // >>> BURASI: Hem ürün adına hem kategori adına göre filtre
+        [HttpGet]
+        public ActionResult ToplamDesktop(int? kategoriId = null, string urunAdi = null)
+        {
+            urunAdi = (urunAdi ?? "").Trim();
+
+            var q = c.Uruns
+                     .Include(u => u.Kategori)
+                     .Where(u => u.Durum);
+
+            if (!string.IsNullOrWhiteSpace(urunAdi))
+                q = q.Where(u => u.UrunAdi.Contains(urunAdi) ||
+                                 u.Marka.Contains(urunAdi) ||
+                                 u.Model.Contains(urunAdi) ||
+                                 u.SeriNo.Contains(urunAdi));
+
+            if (kategoriId.HasValue)
+            {
+                // parent + tüm descendants
+                var ids = GetDescendantIds(kategoriId.Value);
+                q = q.Where(u => ids.Contains(u.Kategoriid));
+                ViewBag.KategoriAd = c.Kategoris.Where(k => k.KategoriID == kategoriId)
+                                                .Select(k => k.KategoriAd).FirstOrDefault();
+            }
+            else
+            {
+                ViewBag.KategoriAd = null; // d1: tüm ürünler
+            }
+
+            ViewBag.UrunAdi = urunAdi;
+            return View(q.OrderBy(u => u.UrunAdi).ToList());
+        }
+        // Yardımcı: ağaçtaki tüm alt ID'leri topla (basit ve hızlı)
+        private List<int> GetDescendantIds(int rootId)
+        {
+            // tek çekim — küçük/mid datasetlerde çok pratik
+            var all = c.Kategoris.Select(k => new { k.KategoriID, k.ParentKategoriID }).ToList();
+
+            var ids = new List<int> { rootId };
+            var stack = new Stack<int>();
+            stack.Push(rootId);
+
+            while (stack.Count > 0)
+            {
+                var pid = stack.Pop();
+                var children = all.Where(k => k.ParentKategoriID == pid).Select(k => k.KategoriID);
+                foreach (var cid in children)
+                {
+                    if (!ids.Contains(cid)) { ids.Add(cid); stack.Push(cid); }
+                }
+            }
+
+            return ids;
+
+        }
     }
 }

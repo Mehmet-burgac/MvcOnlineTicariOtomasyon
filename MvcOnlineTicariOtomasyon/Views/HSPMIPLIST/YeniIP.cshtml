@@ -1,0 +1,60 @@
+﻿@model MvcOnlineTicariOtomasyon.Models.Classes.IPlist
+@{
+    ViewBag.Title = "YeniIP";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<br />
+<h2 class="mb-3" style="text-align:center; margin:1rem 0; color:red">YENİ IP EKLE</h2>
+<br />
+
+@using (Html.BeginForm("YeniIP", "HSPMIPLIST", FormMethod.Post, new { @class = "form-group", style = "font-size:20px;" }))
+{
+    @Html.LabelFor(x => x.Locations)
+    @Html.TextBoxFor(x => x.Locations, new { @class = "form-control" })
+    @Html.ValidationMessageFor(x => x.Locations, "", new { @class = "text-danger" })
+    <br />
+    @Html.LabelFor(x => x.Equipment_Name)
+    @Html.TextBoxFor(x => x.Equipment_Name, new { @class = "form-control" })
+    @Html.ValidationMessageFor(x => x.Equipment_Name, "", new { @class = "text-danger" })
+    <br />
+
+    @Html.LabelFor(x => x.IP_Adress)
+    @Html.TextBoxFor(x => x.IP_Adress, new { @class = "form-control" })
+    @Html.ValidationMessageFor(x => x.IP_Adress, "", new { @class = "text-danger" })
+    <br />
+
+    @Html.LabelFor(x => x.Device_Name)
+    @Html.TextBoxFor(x => x.Device_Name, new { @class = "form-control" })
+    @Html.ValidationMessageFor(x => x.Device_Name, "", new { @class = "text-danger" })
+    <br />
+
+    @Html.LabelFor(x => x.Description)
+    @Html.TextBoxFor(x => x.Description, new { @class = "form-control" })
+    @Html.ValidationMessageFor(x => x.Description, "", new { @class = "text-danger" })
+    <br />
+
+    @Html.LabelFor(x => x.VLan_List)
+    @Html.TextBoxFor(x => x.VLan_List, new { @class = "form-control" })
+    <br />
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var title = '@TempData["popupTitle"]';
+    var message = '@TempData["popupMessage"]';
+    var type = '@TempData["popupType"]';
+
+    if (message && message.length > 0) {
+        Swal.fire({
+            icon: type || 'success',
+            title: title || 'Bilgi',
+            text: message,
+            confirmButtonText: 'Tamam',
+            confirmButtonColor: '#3085d6'
+        });
+    }
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

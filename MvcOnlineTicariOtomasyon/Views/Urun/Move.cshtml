@@ -1,0 +1,81 @@
+﻿@using MvcOnlineTicariOtomasyon.Models.Classes
+@model MvcOnlineTicariOtomasyon.Models.ViewModels.MoveHistoryVM
+@{
+    ViewBag.Title = "Move";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2>Move</h2>
+
+<form method="get" action="@Url.Action("Move","Urun")" class="row g-2 mb-3">
+    <input type="hidden" name="id" value="@ViewBag.UrunId" />
+
+    <div class="col-md-3">
+        <input type="date" name="baslangic" class="form-control" />
+    </div>
+
+    <div class="col-md-3">
+        <input type="date" name="bitis" class="form-control" />
+    </div>
+
+    <div class="col-md-3">
+        <select name="tip" class="form-control">
+            <option value="">Tümü</option>
+            <option value="Giris">Giriş</option>
+            <option value="Cikis">Çıkış</option>
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100">Filtrele</button>
+    </div>
+</form>
+
+@if (Model != null && Model.Rows.Any())
+{
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Tarih</th>
+                <th>İşlem</th>
+                <th>Kaynak</th>
+                <th>Kullanıcı</th>
+                <th>IP</th>
+                <th>Detay</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.Rows)
+            {
+                string cls =
+                    r.Islem == "DELETE" ? "table-danger" :
+                    r.Islem == "UPDATE" ? "table-warning" :
+                    r.Islem == "ENTRY" ? "table-success" :
+                    r.Islem == "EXIT" ? "table-danger" : "";
+
+                <tr class="@cls">
+                    <td>
+                        @(r.Tarih.HasValue? r.Tarih.Value.ToString("dd.MM.yyyy HH:mm"): "")
+                    </td>
+                    <td>@r.Islem</td>
+                    <td>@r.Kaynak</td>
+                    <td>@r.Kullanici</td>
+                    <td>@r.Ip</td>
+                    <td><pre class="mb-0">@r.Detay</pre></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+
+}
+else
+{
+    <div class="alert alert-warning mt-4">
+        Bu ürüne ait hareket bulunamadı.
+    </div>
+}
+<a class="btn btn-outline-secondary"
+   href="@Url.Action("Movements","Urun", new { id = Model.UrunId })">
+    Listeye Dön
+</a>

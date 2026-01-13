@@ -1,39 +1,71 @@
 ﻿@using MvcOnlineTicariOtomasyon.Models.Classes
-@model List<SatisHareket>
+@model IList<SatisHareket>
+
 @{
-    ViewBag.Title = "MusteriSatis";
+    ViewBag.Title = "Müşteri Satışları";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var genelToplam = Model?.Sum(s => (decimal?)s.ToplamTutar) ?? 0m;
 }
 
-<br />
-<h2>MusteriSatis</h2>
-<br />
+<h2 class="mb-3">Müşteri Satışları</h2>
 
 <ol class="breadcrumb mb-4">
-    <li class="breadcrumb-item active">Cari Adı :@ViewBag.cari</li>
+    <li class="breadcrumb-item active">
+        Konum: @Html.Raw(HttpUtility.HtmlEncode((string)ViewBag.cari ?? "—"))
+    </li>
 </ol>
-<br />
-<table class="table table-condensed">
-    <tr>
-        <th>Satış Id</th>
-        <th>Ürün</th>
-        <th>Fiyat</th>
-        <th>Adet</th>
-        <th>Toplam</th>
-        <th>Tarih</th>
-        <th>Yazdır</th>
-    </tr>
-    @foreach (var x in Model)
-    {
-        <tr>
-            <td>@x.Satisid</td>
-            <td>@x.Urun.UrunAdi</td>  
-            <td>@x.Personel.PersonelAdi @x.Personel.PersonelSoyad</td>  
-            <td>@x.Fiyat</td>
-            <td>@x.Adet</td>
-            <td>@x.ToplamTutar</td>
-            <td>@x.Tarih</td>
-            <td><a href="#" class="btn btn-default" style="background-color:blue">YAZDIR</a></td>
-        </tr>
-    }
-</table>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-info">Bu konum için kayıtlı satış bulunamadı.</div>
+}
+else
+{
+    <table class="table table-striped table-bordered table-sm">
+        <thead>
+            <tr>
+                <th>Satış Id</th>
+                <th>Ürün</th>
+                <th>Personel</th>
+                <th>Seri No</th>
+                <th class="text-end">Adet</th>
+                <th class="text-end">Toplam</th>
+                <th>Tarih</th>
+                <th>Yazdır</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var x in Model)
+            {
+                <tr>
+                    <td>@x.Satisid</td>
+                    <td>@(x.Urun?.UrunAdi ?? "—")</td>
+                    <td>@(x.Personel != null ? (x.Personel.PersonelAdi + " " + x.Personel.PersonelSoyad) : "—")</td>
+                    <td>@x.SeriNo</td>
+                    <td class="text-end">@x.Adet</td>
+                    <td class="text-end">@x.ToplamTutar.ToString("N2")</td>
+                    <td>@(x.Tarih.ToString("dd.MM.yyyy HH:mm"))</td>
+
+                    @* 2 seçenekten birini kullan: *@
+                    <td>
+                        <!-- Tüm sayfayı yazdırmak için -->
+                        <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Yazdır</button>
+
+                        @* veya tek fiş sayfasına gitmek için:
+                            @Html.ActionLink("Yazdır", "Yazdir", "Satis",
+                                             new { id = x.Satisid },
+                                             new { @class = "btn btn-primary btn-sm" })
+                        *@
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="5" class="text-end">Genel Toplam:</th>
+                <th class="text-end">@genelToplam.ToString("N2")</th>
+                <th colspan="2"></th>
+            </tr>
+        </tfoot>
+    </table>
+}

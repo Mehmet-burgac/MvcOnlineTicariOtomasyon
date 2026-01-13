@@ -17,7 +17,7 @@ namespace MvcOnlineTicariOtomasyon.Models.Classes
         [Required(ErrorMessage = "Bu Alan Boş Geçilemez!")]
         public string KullaniciAdi { get; set; }
         [Column(TypeName = "Varchar")]
-        [StringLength(30)]
+        [StringLength(100)]
         [Required(ErrorMessage = "Bu Alan Boş Geçilemez!")]
         public string Sifre { get; set; }
         [Column(TypeName = "char")]

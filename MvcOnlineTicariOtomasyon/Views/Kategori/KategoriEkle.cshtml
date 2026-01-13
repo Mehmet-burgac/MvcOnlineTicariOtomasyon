@@ -1,17 +1,51 @@
 ﻿@model MvcOnlineTicariOtomasyon.Models.Classes.Kategori
-
+@using System.Web.Mvc
 @{
-    ViewBag.Title = "KategoriEkle";
+    ViewBag.Title = "Yeni Kategori";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var parentId = Model?.ParentKategoriID;
+    var parents = ViewBag.Parents as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
 }
 
-<br />
-<h2>Yeni Kategori Sayfası</h2>
-<br />
+<h2 class="mb-3" style="text-align:center; margin:1rem 0; color:red">Yeni Kategori</h2>
 
-<form class="form-group" method="post">
-    @Html.LabelFor(x=>x.KategoriAd) 
-    @Html.TextBoxFor( x => x.KategoriAd, new {@class="form-control"})
-    <br />
-    <button class="btn btn-info">Kaydet</button>
-</form>
+@if (TempData["ok"] != null)
+{<div class="alert alert-success">@TempData["ok"]</div>}
+@if (TempData["err"] != null)
+{<div class="alert alert-danger">@TempData["err"]</div>}
+
+@using (Html.BeginForm("KategoriEkle", "Kategori", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    
+        <div class="col-md-6">
+            <label class="form-label">Üst Kategori</label>
+            @Html.DropDownListFor(m => m.ParentKategoriID, parents, "— (Yok) —",
+                new { @class = "form-control" })
+            <small class="text-muted">Boş bırakırsan kök kategori olur.</small>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Kategori Adı <span class="text-danger">*</span></label>
+            @Html.TextBoxFor(m => m.KategoriAd,
+                new
+                     {
+                    @class = "form-control",
+                    maxlength = "120",
+                    placeholder = "Örn: Access Switch",
+                    autofocus = "autofocus",
+                    required = "required"
+                })
+            @Html.ValidationMessageFor(m => m.KategoriAd, "", new { @class = "text-danger" })
+        </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" name="go" value="save" class="btn btn-success">Kaydet</button>
+        @*<button type="submit" name="go" value="saveAndNew" class="btn btn-primary">Kaydet &amp; Yeni</button>*@
+        <a class="btn btn-secondary"
+           href="@Url.Action("Index","Kategori", new { parentId = parentId })">Geri</a>
+    </div>
+}

@@ -6,20 +6,20 @@
 }
 
 <br/>
-<h2>Departman Detay</h2>
+<h2 class="mb-3" style="text-align:center; margin:1rem 0; color:red">DEPARTMAN DETAY</h2>
 <br />
 
 <ol class="breadcrumb mb-4">
-    <li class="breadcrumb-item active">Departman Adı :@ViewBag.d</li>
+    <li class="breadcrumb-item active">DEPARTMAN ADI :@ViewBag.d</li>
 </ol>
 
 <table class="table table-hover">
     <tr>
-        <th>Personel ID</th>
-        <th>Ad</th>
-        <th>Soyad</th>
-        <th>Görsel</th>
-        <th>Satışlar</th>
+        <th>PERSONEL ID</th>
+        <th>ADI</th>
+        <th>SOYADI</th>
+        <th>GÖRSEL</th>
+        <th>ÜRÜN ÇIKIŞ</th>
     </tr>
     @foreach (var x in Model)
     {
@@ -28,10 +28,10 @@
         <th>@x.PersonelAdi</th>
         <th>@x.PersonelSoyad</th>
         <th>@x.PersonelGorsel</th>
-        <td><a href="/Departman/DepartmanPersonelSatis/@x.Personelid" class="btn btn-default" style="background-color:cadetblue">Satışlar</a></td>
+        <td><a href="/Departman/DepartmanPersonelSatis/@x.Personelid" class="btn btn-default" style="background-color:cadetblue">ÜRÜN ÇIKIŞ</a></td>
     </tr>
     }
     
 </table>
-ssssssssssssssssssss
+
  

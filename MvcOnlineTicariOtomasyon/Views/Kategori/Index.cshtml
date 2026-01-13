@@ -1,53 +1,140 @@
-﻿@using MvcOnlineTicariOtomasyon.Models.Classes
-@model List<Kategori>
+﻿@model IEnumerable<MvcOnlineTicariOtomasyon.Models.Classes.Kategori>
 
 @{
-    ViewBag.Title = "Index";
+    var role = Session["Yetki"]?.ToString();
+}
+
+@{
+    ViewBag.Title = "Kategoriler";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
+
+<h2 class="mb-3" style="text-align:left; margin:1rem 0; color:red">KATEGORİLER</h2>
 <br />
 <table id="tbl1" class="table table-bordered table-striped">
     <thead>
         <tr>
-            <th>ID</th>
-            <th>Kategori</th>
-            <th>Sil</th>
-            <th>Güncelle</th>
+            <th>KATEGORİ ADI</th>
+            <th style="width:120px">ALT KATEGORİ </th>
+            <th style="width:50px">DÜZENLE</th>
+            <th style="width:50px">SİL</th>
+            @*<th style="width:260px">İşlem</th>*@
         </tr>
     </thead>
-    @foreach (var k in Model)
-    {
-        <tr>
-            <td>
-                @k.KategoriID
-            </td>
+    <tbody id="kat-tree">
+        @* KÖK düğümler *@
+        @foreach (var k in Model)
+        {
+            <tr class="kat-row" data-id="@k.KategoriID" data-parent="" data-level="0">
+                <td>
+                    <a href="#" class="toggle-node" data-id="@k.KategoriID" data-level="0" data-expanded="false" title="Aç/Kapat">▶</a>
+                    <span class="ms-1">@k.KategoriAd</span>
+                </td>
 
-            <td>
-                @k.KategoriAd
-            </td>
-            <td><a href="/kategori/kategoriSil/@k.KategoriID" class="btn btn-danger">Sil</a></td>
-            <td><a href="/kategori/kategoriGetir/@k.KategoriID" class="btn btn-warning">Güncelle</a></td>
+                <td>
+                    @if (role == "A" || role == "U")
+                    {
+                        <a class="btn btn-sm btn-success"
+                           href='@Url.Action("KategoriEkle", "Kategori", new { parentId = k.KategoriID })'>Alt Ekle</a>
+                    }
 
-        </tr>
+                </td>
+                <td>
+                    @if (role == "A" || role == "U")
+                    {
+                        <a class="btn btn-sm btn-warning"
+                           href='@Url.Action("KategoriGetir", "Kategori", new { id = k.KategoriID })'>Düzenle</a>
+                    }
+                </td>
+                <td>
+                    @if (role == "A" || role == "U")
+                    {
+
+
+                        using (Html.BeginForm("KategoriSil", "Kategori", FormMethod.Post, new { onsubmit = "return confirm('Silinsin mi?');", @class = "d-inline" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@k.KategoriID" />
+                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                        }
+                    }
+
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+@if (role == "A" || role == "U")
+{
+    <p class="mb-3">
+
+        <a class="btn btn-primary" href="@Url.Action("KategoriEkle", "Kategori")">Yeni Kategori</a>
+    </p>
+}
+@section scripts{
+
+    <script>
+        $('#tbl1').dataTable({});
+    </script>
+
+    <style>
+        #tbl1 th {
+            font-weight: bold !important;
+        }
+    </style>
+    <script src="~/Scripts/jquery-3.6.0.min.js"></script>
+    <script>
+    function collapse(id) {
+        $('#kat-tree tr[data-parent="' + id + '"]').each(function () {
+            var cid = $(this).data('id');
+            collapse(cid);
+            $(this).remove();
+        });
     }
 
-</table>
-<a href="/kategori/KategoriEkle" class="btn btn-primary">Kategori Ekle</a>
+    $(document).on('click', '.toggle-node', function (e) {
+        e.preventDefault();
+        var $btn = $(this);
+        var id = $btn.data('id');
+        var level = parseInt($btn.data('level'), 10);
+        var expanded = $btn.data('expanded') === true;
+        var $row = $btn.closest('tr');
 
-<script src="//ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+        if (expanded) {
+            collapse(id);
+            $btn.data('expanded', false).text('▶');
+            return;
+        }
+
+        $.get('@Url.Action("Children","Kategori")', { parentId: id, level: level + 1 })
+         .done(function (html) {
+             $row.after(html);
+             $btn.data('expanded', true).text('▼');
+         });
+    });
 
 
-<link href="https://cdn.datatables.net/1.10.15/css/dataTables.bootstrap.min.css" rel="stylesheet" />
+    </script>
+}
 
-<link href="https://cdn.datatables.net/responsive/2.1.1/css/responsive.bootstrap.min.css" rel="stylesheet" />
+<!-- jQuery (TEK KEZ) -->
+<script src="~/Scripts/jquery-3.6.0.min.js"></script>
 
-<script src="https://cdn.datatables.net/1.10.15/js/jquery.dataTables.min.js"></script>
+<!-- DataTables JS -->
+<script src="~/Scripts/DataTables/jquery.dataTables.min.js"></script>
+<script src="~/Scripts/DataTables/dataTables.bootstrap4.min.js"></script>
 
-<script src="https://cdn.datatables.net/1.10.15/js/dataTables.bootstrap4.min.js "></script>
+<!-- Buttons (bozulmasın diye bıraktım) -->
+<script src="~/Scripts/DataTables/dataTables.buttons.min.js"></script>
+<script src="~/Scripts/DataTables/buttons.bootstrap4.min.js"></script>
+<script src="~/Scripts/DataTables/jszip.min.js"></script>
+<script src="~/Scripts/DataTables/pdfmake.min.js"></script>
+<script src="~/Scripts/DataTables/vfs_fonts.js"></script>
+<script src="~/Scripts/DataTables/buttons.html5.min.js"></script>
+<script src="~/Scripts/DataTables/buttons.print.min.js"></script>
 
-<script>
+<!-- SweetAlert -->
+<script src="~/Scripts/sweetalert2.all.min.js"></script>
 
-    $('#tbl1').dataTable({});
 
-</script>
 

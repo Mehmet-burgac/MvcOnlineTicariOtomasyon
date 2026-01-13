@@ -1,0 +1,116 @@
+﻿@model List<MvcOnlineTicariOtomasyon.Models.Classes.Message>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var me = ViewBag.Me as MvcOnlineTicariOtomasyon.Models.Classes.Admin;
+    var otherUser = ViewBag.ChatUser as MvcOnlineTicariOtomasyon.Models.Classes.Admin;
+    var title = otherUser != null ? otherUser.KullaniciAdi + " ile Sohbet" : "Sohbet";
+    ViewBag.Title = title;
+}
+<br />
+
+<div class="row">
+    <!-- Yan panel (kullanıcı listesi) -->
+    <div class="col-md-3" style="border-right:1px solid #ccc; height:600px; overflow-y:auto;">
+        <br />
+        <h4>Kullanıcılar</h4>
+        <br />
+        <ul class="list-group">
+            @foreach (var u in new MvcOnlineTicariOtomasyon.Models.Classes.Context().Admins.ToList())
+            {
+                if (me != null && u.Adminid != me.Adminid)
+                {
+                    <li class="list-group-item">
+                        <a href="@Url.Action("Chat", "Message", new { userId = u.Adminid })">
+                            @u.KullaniciAdi
+                        </a>
+                    </li>
+                }
+            }
+        </ul>
+    </div>
+
+    <!-- Sohbet Alanı -->
+    <div class="col-md-9" style="display:flex; flex-direction:column; height:600px;">
+        <!-- Başlık -->
+        <div style="padding:10px; border-bottom:1px solid #ccc;">
+            <h4>@(otherUser != null ? otherUser.KullaniciAdi : "Kullanıcı seçilmedi")</h4>
+        </div>
+
+        <!-- Mesajlar -->
+        <div id="chatBox" style="flex:1; padding:10px; overflow-y:auto; background:#f5f5f5;">
+            @Html.Partial("_ChatMessages", Model)
+        </div>
+
+        <!-- Mesaj Gönderme -->
+        <div style="padding:10px; border-top:1px solid #ccc;">
+            @if (otherUser != null)
+            {
+                using (Html.BeginForm("Send", "Message", FormMethod.Post, new { enctype = "multipart/form-data", @class = "form-inline", style = "width:100%;" }))
+                {
+                    @Html.Hidden("ReceiverId", otherUser.Adminid)
+
+                    <div class="input-group" style="width:100%; align-items:center;">
+                        <!-- + butonu -->
+                        <span class="input-group-btn">
+                            <button type="button" id="btnAttach" class="btn btn-secondary">+</button>
+                        </span>
+
+                        <!-- Mesaj kutusu -->
+                        <input type="text" name="MessageText" class="form-control" placeholder="Mesaj yaz..." autocomplete="off" />
+
+                        <!-- Gönder butonu -->
+                        <span class="input-group-btn">
+                            <button type="submit" class="btn btn-success">Gönder</button>
+                        </span>
+                    </div>
+
+                    <!-- Açılır menü -->
+                    <div id="attachMenu" class="attach-menu" style="display:none; margin-top:5px;">
+                        <ul style="list-style:none; margin:0; padding:0;">
+                            <li>
+                                <label for="fileDocument">📄 Belge</label>
+                                <input type="file" id="fileDocument" name="File" hidden />
+                            </li>
+                            <li>
+                                <label for="filePhoto">🖼️ Fotoğraf & Video</label>
+                                <input type="file" id="filePhoto" name="Photo" accept="image/*,video/*" hidden />
+                            </li>
+                           
+                        </ul>
+                    </div>
+                }
+            }
+            else
+            {
+                <p>Lütfen soldan bir kullanıcı seçiniz.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<script src="~/bootstrap-4.3.1-dist/js/jquery-3.6.0.min.js"></script>
+<script>
+    function loadMessages() {
+        var otherUserId = "@(otherUser != null ? otherUser.Adminid.ToString() : "")";
+        if (otherUserId) {
+            $.get("@Url.Action("ChatMessages", "Message")?userId=" + otherUserId, function (data) {
+                $("#chatBox").html(data);
+                var chatBox = document.getElementById("chatBox");
+                chatBox.scrollTop = chatBox.scrollHeight;
+            });
+        }
+    }
+
+    // Her 3 saniyede bir mesajları yenile
+    setInterval(loadMessages, 1000);
+
+    // İlk yüklemede aşağı kaydır
+    var chatBox = document.getElementById("chatBox");
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    // + butonuna tıklandığında menü aç/kapa
+    $(document).on("click", "#btnAttach", function () {
+        $("#attachMenu").toggle();
+    });
+</script>

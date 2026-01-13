@@ -5,10 +5,10 @@
 }
 
 <br />
-<h2>YENİ PAROLA EKLE</h2>
+<h2 class="mb-3" style="text-align:center; margin:1rem 0; color:red">YENİ PAROLA EKLE</h2>
 <br />
 
-<form class="form-group" method="post">
+<form class="form-group" method="post" style="font-size:20px;">
     @Html.LabelFor(x => x.CihazIPAdress)
     @Html.TextBoxFor(x => x.CihazIPAdress, new { @class = "form-control" })
     @Html.ValidationMessageFor(x => x.CihazIPAdress,"",new {@class="text-danger"})

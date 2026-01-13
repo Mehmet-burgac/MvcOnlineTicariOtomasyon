@@ -1,0 +1,156 @@
+﻿@model IEnumerable<MvcOnlineTicariOtomasyon.Models.Classes.Location>
+
+@{
+    var role = Session["Yetki"]?.ToString();
+    ViewBag.Title = "Konumlar";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2 class="mb-3" style="text-align:left; margin:1rem 0; color:red">KONUM</h2>
+<br />
+
+@if (TempData["ok"] != null)
+{
+    <div class="alert alert-success">@TempData["ok"]</div>
+}
+
+<!-- DataTables CSS -->
+<link href="~/Content/DataTables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<link href="~/Content/DataTables/buttons.bootstrap4.min.css" rel="stylesheet" />
+
+<table id="tbl1" class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>AD</th>
+            <th style="width:200px">ALT KONUM</th>
+
+            @if (role == "A" || role == "U")
+            {
+                <th style="width:80px">DÜZENLE</th>
+                <th style="width:80px">SİL</th>
+            }
+        </tr>
+    </thead>
+
+    <tbody id="loc-tree">
+        @foreach (var loc in Model)
+        {
+            <tr class="loc-row" data-id="@loc.Id" data-parent="" data-level="0">
+                <td>
+                    <a href="#" class="toggle-node"
+                       data-id="@loc.Id"
+                       data-level="0"
+                       data-expanded="false">▶</a>
+                    <span class="ms-1">@loc.Name</span>
+                </td>
+
+                @if (role == "A" || role == "U")
+                {
+                    <td>
+                        <a class="btn btn-sm btn-success"
+                           href="@Url.Action("Create","Location", new { parentId = loc.Id })">
+                            Alt Konum Ekle
+                        </a>
+                    </td>
+
+                    <td>
+                        <a class="btn btn-sm btn-warning"
+                           href="@Url.Action("Edit","Location", new { id = loc.Id })">
+                            Düzenle
+                        </a>
+                    </td>
+
+                    <td>
+                        @using (Html.BeginForm("Delete", "Location", FormMethod.Post,
+                               new { onsubmit = "return confirm('Silinsin mi?');", @class = "d-inline" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@loc.Id" />
+                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                        }
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (role == "A" || role == "U")
+{
+    <p>
+        <a class="btn btn-primary" href="@Url.Action("Create", "Location")">Yeni Konum</a>
+    </p>
+}
+@section scripts {
+
+    <!-- jQuery (TEK) -->
+    <script src="~/Scripts/jquery-3.6.0.min.js"></script>
+
+    <!-- DataTables JS -->
+    <script src="~/Scripts/DataTables/jquery.dataTables.min.js"></script>
+    <script src="~/Scripts/DataTables/dataTables.bootstrap4.min.js"></script>
+
+    <!-- Buttons (ileride lazım olabilir, bozmadım) -->
+    <script src="~/Scripts/DataTables/dataTables.buttons.min.js"></script>
+    <script src="~/Scripts/DataTables/buttons.bootstrap4.min.js"></script>
+    <script src="~/Scripts/DataTables/jszip.min.js"></script>
+    <script src="~/Scripts/DataTables/pdfmake.min.js"></script>
+    <script src="~/Scripts/DataTables/vfs_fonts.js"></script>
+    <script src="~/Scripts/DataTables/buttons.html5.min.js"></script>
+    <script src="~/Scripts/DataTables/buttons.print.min.js"></script>
+
+    <!-- SweetAlert -->
+    <script src="~/Scripts/sweetalert2.all.min.js"></script>
+
+    <style>
+        #tbl1 th {
+            font-weight: bold !important;
+        }
+    </style>
+
+    <script>
+        // DataTable INIT (TEK KEZ)
+        $(document).ready(function () {
+            $('#tbl1').DataTable({
+                paging: true,
+                searching: true,
+                ordering: true,
+                info: true,
+                autoWidth: false,
+            });
+        });
+
+        // Tree collapse
+        function collapse(id) {
+            $('#loc-tree tr[data-parent="' + id + '"]').each(function () {
+                var cid = $(this).data('id');
+                collapse(cid);
+                $(this).remove();
+            });
+        }
+
+        // Toggle child
+        $(document).on('click', '.toggle-node', function (e) {
+            e.preventDefault();
+
+            var $btn = $(this);
+            var id = $btn.data('id');
+            var level = parseInt($btn.data('level'), 10);
+            var expanded = $btn.data('expanded') === true;
+            var $row = $btn.closest('tr');
+
+            if (expanded) {
+                collapse(id);
+                $btn.data('expanded', false).text('▶');
+                return;
+            }
+
+            $.get('@Url.Action("Children","Location")',
+                { parentId: id, level: level + 1 })
+                .done(function (html) {
+                    $row.after(html);
+                    $btn.data('expanded', true).text('▼');
+                });
+        });
+    </script>
+}

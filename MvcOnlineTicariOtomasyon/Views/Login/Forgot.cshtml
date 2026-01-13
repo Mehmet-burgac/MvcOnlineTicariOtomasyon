@@ -1,0 +1,44 @@
+﻿@{
+    ViewBag.Title = "Şifremi Unuttum";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <h3 class="mb-3 text-center" style="color:red;">Şifremi Unuttum</h3>
+
+    @using (Html.BeginForm("Forgot", "Login", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">Kullanıcı Adı:</label>
+            <div class="col-sm-10">
+                <input type="text" name="kullaniciAdi" maxlength="10" class="form-control" placeholder="Kullanıcı adı" required />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-10 offset-sm-2">
+                <button type="submit" class="btn btn-primary px-4">Sıfırlama Bağlantısı Oluştur</button>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        @if (TempData["ok"] != null)
+        {
+            <text>
+                Swal.fire("Bilgi", "@TempData["ok"]", "info");
+            </text>
+        }
+
+        @if (TempData["error"] != null)
+        {
+            <text>
+                Swal.fire("Hata", "@TempData["error"]", "error");
+            </text>
+        }
+    </script>
+}

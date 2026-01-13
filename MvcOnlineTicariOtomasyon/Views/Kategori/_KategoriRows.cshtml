@@ -1,0 +1,28 @@
+﻿@model IEnumerable<MvcOnlineTicariOtomasyon.Models.Classes.Kategori>
+@{
+    var level = (int)(ViewBag.Level ?? 1);
+    var pad = level * 18;  // px girinti
+}
+@foreach (var k in Model)
+{
+    <tr class="kat-row" data-id="@k.KategoriID" data-parent="@k.ParentKategoriID" data-level="@level">
+        <td>
+            <span style="display:inline-block;width:@(pad)px"></span>
+            <a href="#" class="toggle-node" data-id="@k.KategoriID" data-level="@level" data-expanded="false" title="Aç/Kapat">▶</a>
+            <span class="ms-1">@k.KategoriAd</span>
+        </td>
+        <td>—</td>
+        <td style="width:260px">
+            <a class="btn btn-sm btn-success"
+               href='@Url.Action("KategoriEkle","Kategori", new { parentId = k.KategoriID })'>Alt Ekle</a>
+            <a class="btn btn-sm btn-warning"
+               href='@Url.Action("KategoriGetir","Kategori", new { id = k.KategoriID })'>Düzenle</a>
+            @using (Html.BeginForm("KategoriSil", "Kategori", FormMethod.Post, new { onsubmit = "return confirm('Silinsin mi?');", @class = "d-inline" }))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@k.KategoriID" />
+                <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+            }
+        </td>
+    </tr>
+}

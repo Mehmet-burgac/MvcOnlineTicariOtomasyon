@@ -13,11 +13,10 @@
     <tr>
         <th>Satış Id</th>
         <th>Ürün</th>
-        <th>Cari</th>
+        <th>Konum</th>
         <th>Personel</th>
-        <th>Fiyat</th>
-        <th>Adet</th>
-        <th>Toplam</th>
+        <th>SeriNo</th>
+        <th>Adet</th>   
         <th>Tarih</th>
     </tr>
     @foreach (var x in Model)
@@ -25,11 +24,10 @@
         <tr>
             <td>@x.Satisid</td>
             <td>@x.Urun.UrunAdi</td>
-            <td>@x.Cariler.CariAd @x.Cariler.CariSoyad</td>
+            <td>@x.Cariler.CabinetName @x.Cariler.RoomName</td>
             <td>@x.Personel.PersonelAdi @x.Personel.PersonelSoyad</td>
-            <td>@x.Fiyat</td>
-            <td>@x.Adet</td>
-            <td>@x.ToplamTutar</td>
+            <td>@x.SeriNo</td>
+            <td>@x.Adet</td>           
             <td>@x.Tarih</td>
 
         </tr>

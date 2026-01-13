@@ -1,0 +1,143 @@
+﻿@model MvcOnlineTicariOtomasyon.Models.Classes.ProductMovement
+@{
+    ViewBag.Title = "Ürün Çıkışı";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<h3 class="mb-3 fs-5">
+    <strong class="mb-3  fs-5">@Model.Urun.UrunAdi</strong>
+    <small class="text-muted fs-5">(@Model.Urun.Marka @Model.Urun.Model)</small>
+</h3>
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(x => x.Urunid)
+
+    <!-- İşlem Tipi -->
+    <div class="mb-3">
+        <label class="form-label">İşlem Tipi</label>
+        <input type="text" value="Ürün Çıkış" class="form-control bg-danger text-white" readonly />
+        @Html.Hidden("Tip", (int)MvcOnlineTicariOtomasyon.Models.Classes.HareketTip.Cikis)
+    </div>
+    <div class="mb-3">
+        @Html.LabelFor(x => x.Tarih, "İşlem Tarihi (Opsiyonel)", new { @class = "form-label" })
+
+        @Html.TextBoxFor(
+            x => x.Tarih,
+            "{0:yyyy-MM-dd}",
+            new
+            {
+                type = "date",
+                @class = "form-control",
+                id = "TarihInput",
+                onchange="dateChanged()"
+            }
+        )
+
+        @Html.HiddenFor(x => x.ChangedDate, new { id = "ChangedDate" })
+
+    </div>
+
+
+    <!-- Adet -->
+    <div class="form-group">
+        @Html.LabelFor(x => x.Adet)
+        @Html.TextBoxFor(x => x.Adet, new { @class = "form-control", type = "number", min = 1 })
+    </div>
+
+    <!-- Konum (Kademeli seçim) -->
+    <label class="form-label">Konum</label>
+    @Html.HiddenFor(x => x.LocationId, new { id = "LocationId" })
+    <input type="text" id="locPath" class="form-control mb-2" placeholder="Konum seçilmedi" readonly />
+    <div id="locSelects" class="d-flex flex-wrap gap-2"></div>
+    <small id="locHint" class="text-muted">Önce kök konumu seçiniz.</small>
+    <hr />
+    <style>
+        /* Select kutularını beyaz yap */
+        #locSelects select {
+            background-color: #fff !important;
+            color: #000 !important;
+        }
+
+            /* Açılan seçenekleri de beyaz göster */
+            #locSelects select option {
+                background-color: #fff !important;
+                color: #000 !important;
+            }
+
+                /* Hover efekti için */
+                #locSelects select option:hover {
+                    background-color: #f0f0f0 !important;
+                    color: #000 !important;
+                }
+    </style>
+
+    <div class="form-group">
+        @Html.LabelFor(x => x.Aciklama)
+        @Html.TextAreaFor(x => x.Aciklama, new { @class = "form-control", rows = 3 })
+    </div>
+
+    <button type="submit" class="btn btn-danger mt-2">Çıkış Yap</button>
+    <a href="@Url.Action("Movements", "Urun", new { id = ViewBag.Urunid })" class="btn btn-outline-secondary mt-2">İptal</a>
+}
+@section Scripts {
+    <script>
+/* ====== KONUM: Kademeli combobox ====== */
+$(function () {
+  var $wrap = $("#locSelects");
+
+  function createSelect(level){
+    var $sel = $('<select class="form-control mb-2"></select>')
+      .attr('data-level', level)
+      .append('<option value="">— Seç —</option>');
+    $wrap.empty().append($sel);
+    $sel.on('change', function(){ onChange($(this)); });
+    return $sel;
+  }
+
+  function setSelection(id){
+    $('#LocationId').val(id || '');
+    if(id){
+      $.get('@Url.Action("LocPath","Location")', { id:id }, function(p){
+        $('#locPath').val(p || 'Konum seçilmedi');
+      });
+    } else {
+      $('#locPath').val('Konum seçilmedi');
+    }
+  }
+
+  function onChange($sel){
+    var id = $sel.val();
+    if(!id){ setSelection(null); return; }
+    setSelection(id);
+
+    $.getJSON('@Url.Action("LocChildren","Location")', { parentId:id }, function(kids){
+      if(kids && kids.length){
+        var $next = createSelect(parseInt($sel.data('level'),10)+1);
+        kids.forEach(function(k){ $next.append($('<option/>',{value:k.id, text:k.text})); });
+        $('#locHint').text('Alt konum seçebilirsiniz.');
+      } else {
+        $wrap.empty();
+        $('#locHint').text('Seçim tamamlandı.');
+      }
+    });
+  }
+
+  function loadRoots(){
+    $.getJSON('@Url.Action("LocRoots","Location")', function(roots){
+      var $root = createSelect(0);
+      roots.forEach(function(r){ $root.append($('<option/>',{value:r.id, text:r.text})); });
+      setSelection(null);
+      $('#locHint').text('Kök konum seçin.');
+    });
+  }
+  loadRoots();
+});
+
+        function dateChanged() {
+            document.getElementsByName("ChangedDate").value = "true";
+        }
+    </script>
+}
+
+
+

@@ -1,64 +1,399 @@
-﻿@using MvcOnlineTicariOtomasyon.Models.Classes;
+﻿@model IEnumerable<MvcOnlineTicariOtomasyon.Models.Classes.Urun>
+@using System.IO
+@{
+    var role = Session["Yetki"]?.ToString();
+}
+
 @{
     ViewBag.Title = "Index";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
-<br />
-<h2>ÜRÜNLER</h2>
-<br />
-<table id="tbl1" class="table table-bordered table-striped">
+
+<h2 class="mb-3" style="text-align:left; margin:1rem 0; color:red; font-size:25px">ÜRÜNLER</h2>
+
+@*<link href="~/Content/DataTables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<link href="~/Content/DataTables/buttons.bootstrap4.min.css" rel="stylesheet" />*@
+
+<div class="mb-2 d-flex " style="gap:30px">
+    <span class="badge bg-danger">Riskli (Stok < Kritik)</span>
+    <span class="badge bg-success">Güvenli (Stok ≥ Kritik)</span>
+    <span class="badge bg-secondary">Tanımsız (KritikStok = 0)</span>
+</div>
+
+
+
+<table id="tbl1" class="table table-bordered table-striped js-datatable" style="font-size:18px">
     <thead>
         <tr>
-            <th>ID</th>
-            <th>ÜRÜN</th>
-            <th>MARKA</th>
-            <th>MODEL</th>
-            <th>STOK</th>
-            @*<th>ALIŞ FİYATI</th>
-            <th>SATIŞ FİYATI</th>*@
-            <th>KATEGORİ</th>
-            <th>ÜRÜN ADRES</th>
-            <th>GÖRSEL</th>
-            <th>SİL</th>
-            <th>GÜNCELLE</th>
+            <th>Ürün Id</th>
+            <th>Sıra No</th>
+            <th>Ürün</th>
+            <th>Marka</th>
+            <th>Model</th>
+            <th>Kritik Stok</th>
+            <th>Stok</th>
+            <th>Durum</th>
+            <th>Seri Numara</th>
+            <th>Kategori</th>
+            <th>Lokasyon</th>
+            <th>Ürün Adres</th>
+            <th>Görsel</th>
+            <th>Açıklama</th>
+            <th>Doküman</th>
+            <th>Güncelle</th>
+            <th>Sil</th>
         </tr>
     </thead>
-    @foreach (var u in Model)
-    {
-        <tr>
-            <td>@u.Urunid</td>
-            <td>@u.UrunAdi</td>
-            <td>@u.Marka</td>
-            <td>@u.Model</td>
-            <td>@u.Stok</td>
-            @*<td>@u.AlisFiyati</td>
-        <td>@u.SatisFiyati</td>*@
-            <td>@u.Kategori.KategoriAd</td>
-            <td>@u.UrunAdres</td>
-            <td>@u.UrunGorsel</td>
-            <td> <a href="/Urun/UrunSil/@u.Urunid" class="btn btn-danger">Sil</a> </td>
-            <td> <a href="/Urun/UrunGetir/@u.Urunid" class="btn btn-warning">Güncelle</a> </td>
-        </tr>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            string durumHtml = "";
+            if (u.KritikStok == 0)
+            {
+                durumHtml = "<span class='badge bg-secondary'>Tanımsız</span>";
+            }
+            else if (u.Stok < u.KritikStok)
+            {
+                durumHtml = "<span class='badge bg-danger'>Riskli</span>";
+            }
+            else
+            {
+                durumHtml = "<span class='badge bg-success'>Güvenli</span>";
+            }
 
+            <tr class="row-link"
+                data-href="@Url.Action("Movements", "Urun", new { id = u.Urunid })"
+                role="link" tabindex="0">
+
+                <td class="row-index"></td>
+                <td>@u.Urunid</td>
+                <td>@u.UrunAdi</td>
+                <td>@u.Marka</td>
+                <td>@u.Model</td>
+                <td>@u.KritikStok</td>
+                <td>@u.Stok</td>
+                <td>@Html.Raw(durumHtml)</td>
+
+                <td>@u.SeriNo</td>
+                <td>@(u.Kategori != null ? u.Kategori.KategoriAd : "")</td>
+                <td>@(u.Location != null ? u.Location.Name : "—")</td>
+                <td>@u.UrunAdres</td>
+
+                <td>
+                    @if (!string.IsNullOrWhiteSpace(u.UrunGorsel))
+                    {
+                        <img src="@Url.Content(u.UrunGorsel)" alt="görsel" style="max-height:48px;max-width:120px" />
+                    }
+                    else
+                    {
+                        @:Yok
+                    }
+                </td>
+
+                <td>@u.Description</td>
+
+                <td>
+                    @{
+                        var folder = Server.MapPath("~/Uploads/Documents/" + u.Urunid);
+                    }
+                    @if (Directory.Exists(folder))
+                    {
+                        var files = Directory.GetFiles(folder);
+                        if (files.Length > 0)
+                        {
+                            <ul class="mb-0">
+                                @foreach (var path in files)
+                                {
+                                    var name = Path.GetFileName(path);
+                                    var url = Url.Content($"~/Uploads/Documents/{u.Urunid}/{name}");
+                                    var ext = (Path.GetExtension(name) ?? "").ToLowerInvariant();
+
+                                    var icon = "📄";
+                                    if (ext == ".pdf") { icon = "📕"; }
+                                    else if (ext == ".doc" || ext == ".docx") { icon = "📘"; }
+                                    else if (ext == ".xls" || ext == ".xlsx" || ext == ".csv") { icon = "📗"; }
+                                    else if (ext == ".ppt" || ext == ".pptx") { icon = "📙"; }
+
+                                    <li>@icon <a href="@url" target="_blank">@name</a></li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            if (u.Documents != null && u.Documents.Length > 0)
+                            {
+                                <a class="btn btn-link p-0" href="@Url.Action("Dokuman", "Urun", new { id = u.Urunid })">
+                                    📎 Dokümanı indir (DB)
+                                </a>
+                            }
+                            else
+                            {
+                                <span>Dosya yok</span>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if (u.Documents != null && u.Documents.Length > 0)
+                        {
+                            <a class="btn btn-link p-0" href="@Url.Action("Dokuman", "Urun", new { id = u.Urunid })">
+                                📎 Dokümanı indir (DB)
+                            </a>
+                        }
+                        else
+                        {
+                            <span>Dosya yok</span>
+                        }
+                    }
+                </td>
+
+                <td>
+                    @if (role == "A" || role == "U")
+                    {
+                        <a href="@Url.Action("UrunGuncelle", "Urun", new { id = u.Urunid })" class="btn btn-warning btn-sm">Güncelle</a>
+                    }
+                </td>
+
+                <td>
+                    @if (role == "A" || role == "U")
+                    {
+                        <a href="#" onclick="return confirmDelete(@u.Urunid)" class="btn btn-danger btn-sm">Sil</a>
+                    }
+                </td>
+
+            </tr>
+        }
+    </tbody>
+</table>
+@if (role == "A" || role == "U")
+{
+    <p>
+        <a href="@Url.Action("YeniUrun", "Urun")" class="btn btn-primary" style="font-size:20px">Yeni Ürün</a>
+    </p>
+}
+
+@section Scripts{
+    <script src="~/Scripts/jquery-3.6.0.min.js"></script>
+
+    <script src="~/Scripts/DataTables/jquery.dataTables.min.js"></script>
+    <script src="~/Scripts/DataTables/dataTables.bootstrap4.min.js"></script>
+
+    <script src="~/Scripts/DataTables/dataTables.buttons.min.js"></script>
+    <script src="~/Scripts/DataTables/buttons.bootstrap4.min.js"></script>
+
+    <script src="~/Scripts/DataTables/jszip.min.js"></script>
+    <script src="~/Scripts/DataTables/pdfmake.min.js"></script>
+    <script src="~/Scripts/DataTables/vfs_fonts.js"></script>
+
+    <script src="~/Scripts/DataTables/buttons.html5.min.js"></script>
+    <script src="~/Scripts/DataTables/buttons.print.min.js"></script>
+
+    <script src="~/Scripts/sweetalert2.all.min.js"></script>
+    <style>
+        #tbl1 th {
+            font-weight: bold !important;
+        }
+
+        .dt-topbar-right {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: .5rem
+        }
+
+        .dataTables_filter label {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            margin: 0
+        }
+
+        .dataTables_filter input[type="search"] {
+            width: 220px
+        }
+
+        .dataTables_length {
+            display: flex;
+            align-items: center;
+            gap: .5rem
+        }
+
+            .dataTables_length label {
+                display: flex;
+                align-items: center;
+                gap: .5rem;
+                margin: 0
+            }
+
+        #tbl1 tbody tr.row-link {
+            cursor: pointer;
+        }
+
+            #tbl1 tbody tr.row-link:hover {
+                background: #f5fafe;
+            }
+    </style>
+
+    <script>
+        $(function () {
+            $('#tbl1').DataTable({
+                dom: '<"row mb-2"<"col-sm-6"l><"col-sm-6 dt-topbar-right"fB>>rt<"row mt-2"<"col-sm-6"i><"col-sm-6"p>>',
+                buttons: [{
+                    extend: 'collection',
+                    text: 'Export',
+                    className: 'btn btn-primary btn-lg dropdown-toggle',
+                    autoClose: true,
+                    buttons: [
+                        {
+                            extend: 'excelHtml5',
+                            text: 'Excel',
+                            title: 'UrunListesi',
+                            exportOptions: { columns: [0, 1, 2, 3, 4, 5, 6, 7, 9] }
+                        },
+                        {
+                            extend: 'pdfHtml5',
+                            text: 'PDF',
+                            title: 'UrunListesi',
+                            orientation: 'landscape', pageSize: 'A4',
+                            exportOptions: { columns: [0, 1, 2, 3, 4, 5, 6, 7, 9] }
+                        },
+                        {
+                            extend: 'csvHtml5',
+                            text: 'CSV',
+                            title: 'UrunListesi',
+                            exportOptions: { columns: [0, 1, 2, 3, 4, 5, 6, 7, 9] }
+                        },
+                        {
+                            extend: 'print',
+                            text: 'Yazdır',
+                            exportOptions: { columns: [0, 1, 2, 3, 4, 5, 6, 7, 9] }
+                        }
+                    ]
+                }],
+                paging: true,
+                lengthChange: true,
+                searching: true,
+                ordering: false,
+                info: true,
+                autoWidth: false,
+
+                columnDefs: [
+                    {
+                        targets: 0,          // SIRA NO
+                        searchable: false,
+                        orderable: false
+                    }
+                ],
+
+                drawCallback: function (settings) {
+                    var api = this.api();
+                    var start = api.page.info().start;
+
+                    api.column(0, { page: 'current' }).nodes().each(function (cell, i) {
+                        cell.innerHTML = start + i + 1;
+                    });
+                },
+
+                language: {
+                    search: "Search:",
+                    lengthMenu: "Show _MENU_ entries",
+                    info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                    infoEmpty: "Showing 0 to 0 of 0 entries",
+                    infoFiltered: "(filtered from _MAX_ total entries)",
+                    paginate: { previous: "Previous", next: "Next" },
+                    zeroRecords: "Kayıt bulunamadı"
+                }
+            });
+
+        });
+
+        $(function () {
+            $('#tbl1').on('click', 'tbody tr.row-link', function (e) {
+                if ($(e.target).closest('a,button,.btn,input,select,textarea,label,form').length) return;
+                var href = $(this).data('href');
+                if (href) window.location.href = href;
+            });
+
+            $('#tbl1').on('keydown', 'tbody tr.row-link', function (e) {
+                if (e.key === 'Enter') {
+                    var href = $(this).data('href');
+                    if (href) window.location.href = href;
+                }
+            });
+        });
+        function confirmDelete(id) {
+            Swal.fire({
+                title: 'Emin misiniz?',
+                text: "Bu ürünü silmek üzeresiniz!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Evet, sil',
+                cancelButtonText: 'Vazgeç'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // POST çağrısı için form submit yerine redirect yapabiliriz
+                    window.location.href = '/Urun/Urunsil/' + id;
+                }
+            });
+
+            return false; // Linkin kendi çalışmasını engelle
+        }
+        document.querySelectorAll("th.resizable").forEach(th => {
+            let startX, startWidth;
+
+            th.addEventListener("mousedown", e => {
+                if (e.offsetX > th.offsetWidth - 10) {
+                    startX = e.pageX;
+                    startWidth = th.offsetWidth;
+
+                    document.addEventListener("mousemove", resize);
+                    document.addEventListener("mouseup", stopResize);
+                }
+            });
+
+            function resize(e) {
+                th.style.width = (startWidth + (e.pageX - startX)) + "px";
+            }
+
+            function stopResize() {
+                document.removeEventListener("mousemove", resize);
+                document.removeEventListener("mouseup", stopResize);
+            }
+        });
+    </script>
+
+    @{
+        var ok = TempData["ok"] as string;
+        var err = TempData["err"] as string;
     }
 
-</table>
-<a href="/Urun/YeniUrun/" class="btn btn-info">Yeni Ürün</a>
+    @if (!string.IsNullOrWhiteSpace(ok))
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Başarılı',
+                    text: '@ok',
+                    confirmButtonText: 'Tamam'
+                });
+            });
+        </script>
+    }
 
-<script src="//ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
-
-
-
-<link href="https://cdn.datatables.net/1.10.15/css/dataTables.bootstrap.min.css" rel="stylesheet" />
-
-<link href="https://cdn.datatables.net/responsive/2.1.1/css/responsive.bootstrap.min.css" rel="stylesheet" />
-
-<script src="https://cdn.datatables.net/1.10.15/js/jquery.dataTables.min.js"></script>
-
-<script src="https://cdn.datatables.net/1.10.15/js/dataTables.bootstrap4.min.js "></script>
-
-<script>
-
-    $('#tbl1').dataTable({});
-
-</script>
+    @if (!string.IsNullOrWhiteSpace(err))
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Hata',
+                    text: '@err',
+                    confirmButtonText: 'Tamam'
+                });
+            });
+        </script>
+    }
+}

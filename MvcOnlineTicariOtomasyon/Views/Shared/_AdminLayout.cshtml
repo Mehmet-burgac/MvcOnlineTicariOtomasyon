@@ -1,149 +1,386 @@
-﻿
-@{
+﻿@{
     ViewBag.Title = "_AdminLayout";
+
+    // Aktif sayfayı tespit + auth bilgisi
+    var ctrl = (ViewContext.RouteData.Values["controller"] ?? "").ToString();
+    var act = (ViewContext.RouteData.Values["action"] ?? "").ToString();
+    bool isAuth = Request.IsAuthenticated;
+    string kullanici = (Session["KullaniciAdi"] ?? User.Identity.Name ?? "").ToString();
+
+    // "Yetkilendirme" menüsünü Login sayfalarında otomatik açık tut
+    bool authSectionActive = ctrl.Equals("Login", StringComparison.OrdinalIgnoreCase);
 }
+@{
+    string role = (Session["Yetki"] ?? "").ToString();   // A / U / R / null
+    bool isAdmin = role == "A";
+    bool isUser = role == "U" || role == "R";
+}
+@{
+    bool isIslemlerOpen =
+        ctrl == "Kategori" ||
+        ctrl == "Urun" ||
+        ctrl == "Departman" ||
+        ctrl == "Personel" ||
+        ctrl == "Location";
 
+    bool isAdminOpen =
+        ctrl == "Admin" ||
+        ctrl == "Login" ||
+        ctrl == "Log";
 
+    bool isRaporlarOpen =
+        ctrl == "HSPMIPLIST" ||
+        ctrl == "Password" ||       
+        ctrl == "Message";
+}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <meta name="description" content="" />
-    <meta name="author" content="" />
-    <title>Mvc5 ile Ticari Otomasyon </title>
+    <title>SEVİYE 2 ŞEFLİĞİ AMBAR</title>
+
+    <link rel="icon" type="image/png" href="~/weblogin/images/image.png" />
+    <link rel="stylesheet" href="@Url.Content("~/weblogin/css/style.css")" />
     <link href="~/web/dist/css/styles.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/js/all.min.js" crossorigin="anonymous"></script>
+    @*<link href="~/Content/DataTables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+    <link href="~/Content/DataTables/buttons.bootstrap4.min.css" rel="stylesheet" />*@
+    <!-- DataTables Bootstrap 5 -->
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap5.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/colreorder/1.6.2/css/colReorder.bootstrap5.min.css" rel="stylesheet" />
+
+    <script src="~/bootstrap-4.3.1-dist/fontawesome-free-5.11.2-web/js/all.js" crossorigin="anonymous"></script>
+
+    @* >>> SAYFA ÖZELİ STYLES BURADA RENDER EDİLİR <<< *@
+    @RenderSection("Styles", required: false)
+    <style>
+        html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .sb-topnav {
+            position: relative;
+        }
+
+            .sb-topnav.navbar {
+                height: 80px;
+                padding: 0;
+            }
+
+        #layoutSidenav_content main {
+            padding-top: 0 !important;
+        }
+
+        .container-fluid {
+            padding-top: 0 !important;
+        }
+
+        /* ortadaki başlık */
+        .navbar-center-title {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            color: #e74c3c;
+            font-weight: 700;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+    </style>
+
 </head>
 <body>
+
+    <!-- Top Navbar -->
     <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
-        <a class="navbar-brand" href="/istatistik/Index/" style=" display: block; text-align: center;">
-           SEVİYE 3 ŞEFLİĞİ<br />  AMBARI
-        </a><button class="btn btn-link btn-sm order-1 order-lg-0" id="sidebarToggle" href="#">
+        <a class="navbar-brand d-flex align-items-center gap-2"
+           href="@Url.Action("Index","istatistik")">
+            <style>
+                /* Navbar yüksekliğini büyüt */
+                .sb-topnav.navbar {
+                    height: 80px; /* net */
+                    padding: 0; /* temiz */
+                }
+
+                /* Ortadaki başlık fontunu büyüt */
+                .navbar-center-title span {
+                    font-size: 42px !important;
+                    font-weight: bold;
+                    line-height: 1.2;
+                }
+
+                .brand-logo {
+                    height: 80px; /* sadece yükseklik ver, genişlik orantılı gelir */
+                    width: auto;
+                }
+            </style>
+            <img src="@Url.Content("~/weblogin/images/yataylogo.png")"
+                 class="brand-logo" />
+        </a>
+        <button class="btn btn-link btn-sm order-1 order-lg-0" id="sidebarToggle" style="margin-right:1px;">
             <i class="fas fa-bars"></i>
-        </button><!-- Navbar Search-->
+        </button>
+        <div class="navbar-center-title">
+            <span class="m-3" style="color:red; text-align:center; font-size:36px">
+                SEVİYE 2 ŞEFLİĞİ AMBARI
+            </span>
+        </div>
+
+        <!-- Search -->
         <form class="d-none d-md-inline-block form-inline ml-auto mr-0 mr-md-3 my-2 my-md-0">
             <div class="input-group">
-                <input class="form-control" type="text" placeholder="Arama" aria-label="Search" aria-describedby="basic-addon2" />
+                <input class="form-control" type="text" placeholder="Arama" aria-label="Search" />
                 <div class="input-group-append">
-                    <button class="btn btn-primary" type="button"><i class="fas fa-search"></i></button>
+                    <button class="btn btn-danger" type="button"><i class="fas fa-search"></i></button>
                 </div>
             </div>
         </form>
-        <!-- Navbar-->
-        <ul class="navbar-nav ml-auto ml-md-0">
+
+
+
+        <!-- User Dropdown -->
+        <ul class="navbar-nav ml-auto ml-md-0 ">
             <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" id="userDropdown" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
-                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
-                    <a class="dropdown-item" href="#">Ayarlar</a><a class="dropdown-item" href="#">Hesabım</a>
-                    <div class="dropdown-divider"></div>
-                    <a class="dropdown-item" href="login.html">Çıkış Yap</a>
+                <a class="nav-link dropdown-toggle" id="userDropdown" href="#" data-toggle="dropdown" style="font-size:24px;">
+                    <i class="fas fa-user fa-fw"></i> @(isAuth ? kullanici : "Admin")
+                </a>
+                <div class="dropdown-menu dropdown-menu-right "
+                     style="background-color: white !important; color: #333 !important;"
+                     aria-labelledby="userDropdown">
+                    @if (isAuth)
+                    {
+
+
+                        @* YETKİYE GÖRE EK MENÜLER *@
+                        if (role == "A")
+                        {
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="@Url.Action("Index","Admin")">Kullanıcı Listesi</a>
+                            <a class="dropdown-item" href="@Url.Action("Register","Login")">Kullanıcı Ekle</a>
+                            <a class="dropdown-item" href="@Url.Action("Forgot","Login")">Şifremi Unuttum</a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="@Url.Action("Logout","Login")">Çıkış Yap</a>
+                        }
+                        else if (role == "U" || role == "R")
+                        {
+                            @*<a class="dropdown-item" href="#">Ayarlar</a>
+                                <a class="dropdown-item" href="#">Hesabım</a>*@
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="@Url.Action("Logout","Login")">Çıkış Yap</a>
+
+
+                        }
+
+                    }
+
                 </div>
             </li>
         </ul>
+
+
     </nav>
+    <!-- Side Navigation -->
     <div id="layoutSidenav">
         <div id="layoutSidenav_nav">
             <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
                 <div class="sb-sidenav-menu">
+                    <style>
+                        /*.sb-sidenav.accordion {
+                            min-width: 320px;
+                        }*/
+                    </style>
+                    <br />
                     <div class="nav">
-                        <div class="sb-sidenav-menu-heading">İşlemler</div>
-                        <a class="nav-link" href="/kategori/Index/">
-                            <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
-                            KATEGORİLER
-                        </a>
-                        <a class="nav-link" href="/Urun/Index/">
-                            <div class="sb-nav-link-icon"><i class="fas fa-flask"></i></div>
-                            ÜRÜNLER
-                        </a>
-                        <a class="nav-link" href="/Departman/Index/">
-                            <div class="sb-nav-link-icon"><i class="fas fa-bars"></i></div>
-                            DEPARTMANLAR
-                        </a>
-                        @*<a class="nav-link" href="/Cari/Index/">
-                            <div class="sb-nav-link-icon"><i class="fas fa-user"></i></div>
-                            MÜŞTERİLER
-                        </a>*@
-                        <a class="nav-link" href="/Personel/Index">
-                            <div class="sb-nav-link-icon"><i class="fas fa-street-view"></i></div>
-                            PERSONELLER
-                        </a>
+                        <div class="nav">
+                            <!-- Başlık (collapse toggle) -->
+                            <a class="nav-link @(isIslemlerOpen ? "" : "collapsed")"
+                               href="#"
+                               data-toggle="collapse"
+                               data-target="#collapseIslemler"
+                               aria-expanded="@(isIslemlerOpen ? "true" : "false")"
+                               style="font-size:20px; color:red; font-weight:bold;">
+                                <div class="sb-nav-link-icon"><i class="fas fa-cogs"></i></div>
+                                İŞLEMLER
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
 
-                        <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-                            <nav class="sb-sidenav-menu-nested nav"><a class="nav-link" href="layout-static.html">Static Navigation</a><a class="nav-link" href="layout-sidenav-light.html">Light Sidenav</a></nav>
+                            <!-- Açılır Kapanır Menü -->
+                            <div class="collapse @(isIslemlerOpen ? "show" : "")" id="collapseIslemler">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="@Url.Action("Index","Kategori")" style="font-size:18px;">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>KATEGORİLER
+                                    </a>
+                                    <a class="nav-link" href="@Url.Action("Index","Urun")" style="font-size:18px;">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-flask"></i></div>ÜRÜNLER
+                                    </a>
+                                    <a class="nav-link" href="@Url.Action("Index","Departman")" style="font-size:18px;">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-bars"></i></div>DEPARTMANLAR
+                                    </a>
+                                    <a class="nav-link" href="@Url.Action("Index","Personel")" style="font-size:18px;">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-street-view"></i></div>PERSONELLER
+                                    </a>
+                                    <a class="nav-link" href="@Url.Action("Index","Location")" style="font-size:18px;">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-map-marker-alt"></i></div>KONUM
+                                    </a>
+                                </nav>
+                            </div>
                         </div>
-                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsePages" aria-expanded="false" aria-controls="collapsePages">
+
+
+
+                        <!-- Admin Collapse -->
+                        <a class="nav-link @(isAdminOpen ? "" : "collapsed")"
+                           href="#"
+                           data-toggle="collapse"
+                           data-target="#collapseAdmin"
+                           aria-expanded="@(isAdminOpen ? "true" : "false")"
+                           style="font-size:20px; font-weight:bold; color:red;">
                             <div class="sb-nav-link-icon"><i class="fas fa-lock"></i></div>
-                            Admin
+                            ADMİN
                             <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
                         </a>
-                        <div class="collapse" id="collapsePages" aria-labelledby="headingTwo" data-parent="#sidenavAccordion">
-                            <nav class="sb-sidenav-menu-nested nav accordion" id="sidenavAccordionPages">
-                                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#pagesCollapseAuth" aria-expanded="false" aria-controls="pagesCollapseAuth">
-                                    Yetkilendirme
+                        <div class="collapse @(isAdminOpen ? "show" : "")" id="collapseAdmin">
+                            <nav class="sb-sidenav-menu-nested nav accordion" id="adminSubmenu">
+
+                                <!-- Yetkilendirme -->
+                                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseAuth" aria-expanded="@(authSectionActive ? "true" : "false")">
+                                    YETKİLENDİRME
                                     <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
                                 </a>
-                                <div class="collapse" id="pagesCollapseAuth" aria-labelledby="headingOne" data-parent="#sidenavAccordionPages">
-                                    <nav class="sb-sidenav-menu-nested nav"><a class="nav-link" href="login.html">Giriş Yap</a><a class="nav-link" href="register.html">Kayıt Ol</a><a class="nav-link" href="password.html">Şifremi Unuttum</a></nav>
+                                <div class="collapse @(authSectionActive ? "show" : "")" id="collapseAuth" data-parent="#adminSubmenu">
+                                    <nav class="sb-sidenav-menu-nested nav">
+
+                                        @if (!isAuth)
+                                        {
+                                            <!-- Hiç giriş yapmamış kullanıcı -->
+                                            <a class="nav-link @(act=="Index"?"active":"")" href="@Url.Action("Index","Login")">Giriş Yap</a>
+                                            <a class="nav-link @(act=="Register"?"active":"")" href="@Url.Action("Register","Login")">Kayıt Ol</a>
+                                            <a class="nav-link @(act=="Forgot"?"active":"")" href="@Url.Action("Forgot","Login")">Şifremi Unuttum</a>
+                                        }
+                                        else
+                                        {
+                                            <span class="nav-link disabled">Kullanıcı: @kullanici</span>
+
+                                            @* ADMIN İSE HER ŞEY GÖRÜNSÜN *@
+                                            if (role == "A")
+                                            {
+                                                <a class="nav-link @(act=="Index"?"active":"")" href="@Url.Action("Index","Login")">Giriş Yap</a>
+                                                <a class="nav-link @(act=="Register"?"active":"")" href="@Url.Action("Register","Login")">Kayıt Ol</a>
+                                                <a class="nav-link @(act=="Forgot"?"active":"")" href="@Url.Action("Forgot","Login")">Şifremi Unuttum</a>
+                                                <a class="nav-link" href="@Url.Action("Logout","Login")">Çıkış Yap</a>
+                                            }
+                                            else
+                                            {
+                                                @* ADMIN DEĞİL AMA GİRİŞ YAPMIŞ *@
+                                                <a class="nav-link @(act=="Forgot"?"active":"")" href="@Url.Action("Forgot","Login")">Şifremi Unuttum</a>
+                                                <a class="nav-link" href="@Url.Action("Logout","Login")">Çıkış Yap</a>
+                                            }
+                                        }
+
+                                    </nav>
                                 </div>
-                                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#pagesCollapseError" aria-expanded="false" aria-controls="pagesCollapseError">
-                                    Hata Sayfaları
+
+                                <!-- Hata Sayfaları (örnekler) -->
+                                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseError" aria-expanded="false">
+                                    HATA SAYFALARI
                                     <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
                                 </a>
-                                <div class="collapse" id="pagesCollapseError" aria-labelledby="headingOne" data-parent="#sidenavAccordionPages">
-                                    <nav class="sb-sidenav-menu-nested nav"><a class="nav-link" href="401.html">401 Page</a><a class="nav-link" href="404.html">404 Page</a><a class="nav-link" href="500.html">500 Page</a></nav>
+                                <div class="collapse" id="collapseError" data-parent="#adminSubmenu">
+                                    <nav class="sb-sidenav-menu-nested nav">
+                                        <a class="nav-link" href="@Url.Action("Index","Log")">Log</a>
+                                    </nav>
                                 </div>
                             </nav>
                         </div>
-                        <div class="sb-sidenav-menu-heading">Rapor & Fatura</div>
-
-                        <a class="nav-link" href="/Satis/Index">
-                            <div class="sb-nav-link-icon"><i class="fas fa-calendar"></i></div>
-                            DEGİŞİM VE MONTAJ
-                        </a>
-
-                        <a class="nav-link" href="https://docs.google.com/spreadsheets/d/1_7A33V_mm0nGL1A5wTxvnL-OlKEqOCODyrPxPaKz-o8/edit?pli=1&gid=893153527#gid=893153527" target="_blank" rel="noopener noreferrer">
-                            <div class="sb-nav-link-icon"><i class="fas fa-calendar"></i></div>
-                            IP ADRESLER
-                        </a>
 
 
-                        <a class="nav-link" href="/Password/Index/">
-                            <div class="sb-nav-link-icon"><i class="fas fa-plane"></i></div>
-                            ŞİFRELER
-                        </a>
-                        <a class="nav-link" href="index.html">
-                            <div class="sb-nav-link-icon"><i class="fas fa-gift"></i></div>
-                            GİDERLER
-                        </a>
-                        <a class="nav-link" href="/Urun/UrunListesi">
-                            <div class="sb-nav-link-icon"><i class="fas fa-print"></i></div>
-                            PDF ~ EXCEL
-                        </a>
-                        <a class="nav-link" href="/istatistik/Index">
-                            <div class="sb-nav-link-icon"><i class="fas fa-database"></i></div>
-                            İSTATİSTİK
-                        </a>
+
+                        <!-- RAPORLAR Collapse -->
+
+                        @if (role == "A")
+                        {
+                            <a class="nav-link @(isRaporlarOpen ? "" : "collapsed")"
+                               href="#"
+                               data-toggle="collapse"
+                               data-target="#collapseRaporlar"
+                               aria-expanded="@(isRaporlarOpen ? "true" : "false")"
+                               style="font-size:20px; font-weight:bold; color:red;">
+                                <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
+                                RAPORLAR
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                        }
+
+                        <!-- Alt menü -->
+                        <div class="collapse @(isRaporlarOpen ? "show" : "")" id="collapseRaporlar">
+                            <nav class="sb-sidenav-menu-nested nav">
+                                @*<a class="nav-link" href="@Url.Action("Index","Satis")" style="font-size:18px;">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-calendar"></i></div>DEĞİŞİM VE MONTAJ
+                                    </a>*@
+                                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseIP" aria-expanded="false" style="font-size:18px;">
+                                    <div class="sb-nav-link-icon"><i class="fas fa-network-wired"></i></div>IP ADRESLER
+                                    <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                                </a>
+                                <div class="collapse" id="collapseIP" data-parent="#collapseRaporlar">
+                                    <nav class="sb-sidenav-menu-nested nav">
+                                        <a class="nav-link" target="_self" href="@Url.Action("Index", "HSPMIPLIST", new {Locations="WMS" })" style="font-size:18px;">
+                                            <div class="sb-nav-link-icon"><i class="fas fa-network-wired"></i></div>WMS IP LİSTESİ
+                                        </a>
+                                        <a class="nav-link" target="_self" href="@Url.Action("Index", "HSPMIPLIST", new {Locations="HSPM" })" style="font-size:18px;">
+                                            <div class="sb-nav-link-icon"><i class="fas fa-network-wired"></i></div>HSPM IP LİSTESİ
+                                        </a>
+                                        <a class="nav-link" target="_self" href="@Url.Action("Index","HSPMIPLIST", new {Locations="HSM" })" style="font-size:18px;">
+                                            <div class="sb-nav-link-icon"><i class="fas fa-network-wired"></i></div>HSM IP LİSTESİ
+                                        </a>
+                                    </nav>
+                                </div>
+                                <a class="nav-link" href="@Url.Action("Index","Password")" style="font-size:18px;">
+                                    <div class="sb-nav-link-icon"><i class="fas fa-key"></i></div>ŞİFRELER
+                                </a>
+                                @*<a class="nav-link" href="@Url.Action("","")" style="font-size:18px;">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-gift"></i></div>GİDERLER
+                                    </a>*@
+                                @*<a class="nav-link" href="@Url.Action("UrunListesi","Urun")" style="font-size:18px;">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-print"></i></div>PDF ~ EXCEL
+                                    </a>*@
+                                <a class="nav-link" href="@Url.Action("Index","istatistik")" style="font-size:18px;">
+                                    <div class="sb-nav-link-icon"><i class="fas fa-database"></i></div>ÜRÜN-KATEGORİLERİ
+                                </a>
+                                <a class="nav-link" href="@Url.Action("Chat","Message")" style="font-size:18px;">
+                                    <div class="sb-nav-link-icon"><i class="fas fa-database"></i></div>MESAJLAR
+                                </a>
+                                @*<a class="nav-link" href="@Url.Action("Users","Message")" style="font-size:18px;">
+                                        <div class="sb-nav-link-icon"><i class="fas fa-database"></i></div>AKTİF KULLANICILAR
+                                    </a>*@
+                            </nav>
+                        </div>
 
                     </div>
                 </div>
-                <div class="sb-sidenav-footer">
-                    <div class="small"></div>
-                    
+
+                <div class="sb-sidenav-footer" style="height:67px">
+                    <div class="small">SEVİYE 2 ŞEFLİĞİ</div>
                 </div>
             </nav>
         </div>
+
+        <!-- Main Content -->
         <div id="layoutSidenav_content">
             <main>
                 <div class="container-fluid">
-                   @RenderBody()
+                    @RenderBody()
+
                 </div>
             </main>
+
+            <!-- Footer -->
             <footer class="py-4 bg-light mt-auto">
                 <div class="container-fluid">
                     <div class="d-flex align-items-center justify-content-between small">
-                        <div class="text-muted">SEVİYE 3 ŞEFLİĞİ &copy; Tüm Hakları Seviye 2 Müdürlüğü Seviye3 Şefliğinde Saklıdır.</div>
+                        <div class="text-muted">SEVİYE 2 ŞEFLİĞİ &copy; Tüm Hakları Seviye 2 Müdürlüğü Seviye2 Şefliğinde Saklıdır.</div>
                         <div>
                             <a href="#">Privacy Policy</a>
                             &middot;
@@ -154,10 +391,81 @@
             </footer>
         </div>
     </div>
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js" crossorigin="anonymous"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var title = '@TempData["popupTitle"]';
+        var message = '@TempData["popupMessage"]';
+        var type = '@TempData["popupType"]';
+
+        if (message && message.length > 0) {
+            Swal.fire({
+                icon: type || 'success',
+                title: title || 'Başarılı',
+                text: message,
+                confirmButtonText: 'Tamam',
+                confirmButtonColor: '#6c5ce7'
+            });
+        }
+    });
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Kaydedilmiş açık menüyü aç
+            var openMenu = localStorage.getItem("openSidebarMenu");
+            if (openMenu) {
+                var el = document.getElementById(openMenu);
+                if (el) {
+                    el.classList.add("show");
+                }
+            }
+
+            // Menüye tıklanınca kaydet
+            document.querySelectorAll("[data-collapse-id]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    var id = this.getAttribute("data-collapse-id");
+                    localStorage.setItem("openSidebarMenu", id);
+                });
+            });
+        });
+    </script>
+
+
+    <!-- jQuery (ilk) -->
+    <script src="~/bootstrap-4.3.1-dist/js/jquery-3.6.0.min.js"></script>
+
+    <!-- DataTables core -->
+    <script src="~/Content/DataTables/jquery.dataTables.min.js"></script>
+    <script src="~/Content/DataTables/dataTables.bootstrap4.min.js"></script>
+
+    <!-- ColReorder -->
+    <script src="https://cdn.datatables.net/colreorder/1.6.2/js/dataTables.colReorder.min.js"></script>
+
+    <!-- Validation -->
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+    <!-- Bootstrap -->
+    <script src="~/bootstrap-4.3.1-dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Diğerleri -->
+    <script src="~/bootstrap-4.3.1-dist/js/toastr.min.js"></script>
+    <script src="~/bootstrap-4.3.1-dist/js/sweetalert2.all.min.js"></script>
     <script src="~/web/dist/js/scripts.js"></script>
+    <!-- jQuery (DataTables şart) -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- DataTables core -->
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- Extensions -->
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.bootstrap5.min.js"></script>
+
+    <script src="https://cdn.datatables.net/colreorder/1.6.2/js/dataTables.colReorder.min.js"></script>
+
+
+    @RenderSection("Scripts", required: false)
 </body>
 </html>
-
-

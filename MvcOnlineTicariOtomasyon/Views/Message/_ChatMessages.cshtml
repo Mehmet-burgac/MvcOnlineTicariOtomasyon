@@ -1,0 +1,31 @@
+﻿
+@{
+    ViewBag.Title = "View";
+    
+    var me = ViewBag.Me as MvcOnlineTicariOtomasyon.Models.Classes.Admin;
+}
+
+@foreach (var msg in Model)
+{
+    if (me != null && msg.SenderId == me.Adminid)  // Benim mesajım
+    {
+        <div style="text-align:right; margin:5px;">
+            <span style="background:#DCF8C6; padding:8px 12px; border-radius:15px; display:inline-block; max-width:60%;">
+                @msg.MessageText
+            </span>
+            <br />
+            <small>@msg.SentDate.ToShortTimeString()</small>
+        </div>
+    }
+    else
+    {
+        <div style="text-align:left; margin:5px;">
+            <span style="background:#fff; border:1px solid #ddd; padding:8px 12px; border-radius:15px; display:inline-block; max-width:60%;">
+                @msg.MessageText
+            </span>
+            <br />
+            <small>@msg.SentDate.ToShortTimeString()</small>
+        </div>
+    }
+}
+

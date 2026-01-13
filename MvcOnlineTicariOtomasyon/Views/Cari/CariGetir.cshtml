@@ -1,30 +1,43 @@
 ﻿@model MvcOnlineTicariOtomasyon.Models.Classes.Cariler
 @{
-    ViewBag.Title = "CariGetir";
+    ViewBag.Title = "Konum Güncelle";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
-<br />
-<h2>CariGetir</h2>
-<br />
-@using (Html.BeginForm("CariGuncelle", "Cari", FormMethod.Post))
-{
-    <div class="form-group">
-        @Html.HiddenFor(x => x.Cariid)
-        ADI
-        @Html.TextBoxFor(x => x.CariAd, new { @class = "form-control" })
-        @Html.ValidationMessageFor(x => x.CariAd, "", new { @style = "color:red" })
-        <br />
-        SOYADI
-        @Html.TextBoxFor(x => x.CariSoyad, new { @class = "form-control" })
-        @Html.ValidationMessageFor(x => x.CariSoyad, "", new { @style = "color:red" })
-        <br />
-        KONUM 
-        @Html.TextBoxFor(x => x.CariSehir, new { @class = "form-control" })
-        <br />
-        AÇIKLAMA
-        @Html.TextBoxFor(x => x.CariMail, new { @class = "form-control" })
-        <br />
 
-        <button class="btn btn-default" style="background-color:yellowgreen">Güncelle</button>
+<h2 class="mb-3">Konum Güncelle</h2>
+
+@using (Html.BeginForm("CariGuncelle", "Cari", FormMethod.Post, new { @class = "form-group" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Cariid)
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <!-- 1) BİNA -->
+    <label class="form-label">Bina Adı</label>
+    @Html.TextBoxFor(x => x.BuildingName, new { @class = "form-control", maxlength = 30 })
+    @Html.ValidationMessageFor(x => x.BuildingName, "", new { @class = "text-danger" })
+    <br />
+
+    <!-- 2) ODA -->
+    <label class="form-label">Oda Adı</label>
+    @Html.TextBoxFor(x => x.RoomName, new { @class = "form-control", maxlength = 30 })
+    @Html.ValidationMessageFor(x => x.RoomName, "", new { @class = "text-danger" })
+    <br />
+
+    <!-- 3) KABİNET -->
+    <label class="form-label">Kabinet Adı</label>
+    @Html.TextBoxFor(x => x.CabinetName, new { @class = "form-control", maxlength = 30 })
+    @Html.ValidationMessageFor(x => x.CabinetName, "", new { @class = "text-danger" })
+    <br />
+
+    <label class="form-label">Açıklama</label>
+    @Html.TextBoxFor(x => x.Description, new { @class = "form-control", maxlength = 100 })
+    <br />
+
+    <div class="form-check mb-3">
+        @Html.CheckBoxFor(x => x.Durum, new { @class = "form-check-input", id = "chkDurum" })
+        <label class="form-check-label" for="chkDurum">Aktif</label>
     </div>
+
+    <button type="submit" class="btn btn-primary">Güncelle</button>
 }

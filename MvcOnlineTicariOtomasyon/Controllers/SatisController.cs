@@ -29,7 +29,7 @@ namespace MvcOnlineTicariOtomasyon.Controllers
             List<SelectListItem> deger2 = (from x in a.Carilers.ToList()
                                            select new SelectListItem
                                            {
-                                               Text = x.CariAd + " " + x.CariSoyad,
+                                               Text = x.CabinetName+ " " + x.RoomName,
                                                Value = x.Cariid.ToString()
                                            }).ToList();
 
@@ -64,7 +64,7 @@ namespace MvcOnlineTicariOtomasyon.Controllers
             List<SelectListItem> deger2 = (from x in a.Carilers.ToList()
                                            select new SelectListItem
                                            {
-                                               Text = x.CariAd + " " + x.CariSoyad,
+                                               Text = x.CabinetName + " " + x.RoomName,
                                                Value = x.Cariid.ToString()
                                            }).ToList();
 
@@ -85,7 +85,7 @@ namespace MvcOnlineTicariOtomasyon.Controllers
             var deger = a.SatisHarekets.Find(p.Satisid);
             deger.Cariid = p.Cariid;
             deger.Adet = p.Adet;
-            deger.Fiyat = p.Fiyat;
+            deger.SeriNo = p.SeriNo;
             deger.Personelid = p.Personelid;
             deger.Tarih = p.Tarih;
             deger.ToplamTutar = p.ToplamTutar;
@@ -98,5 +98,15 @@ namespace MvcOnlineTicariOtomasyon.Controllers
             var degerler = a.SatisHarekets.Where(x => x.Satisid == id).ToList();
             return View(degerler);
         }
+        // SatisController.cs
+        public ActionResult Yazdir(int id)
+        {
+            var s = a.SatisHarekets
+                     .Include("Urun").Include("Personel").Include("Cari")
+                     .FirstOrDefault(x => x.Satisid == id);
+            if (s == null) return HttpNotFound();
+            return View("SatisYazdir", s); // sade bir yazdırma şablonu
+        }
+
     }
 }

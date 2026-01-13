@@ -2139,6 +2139,7 @@ button#focus-single,button#focus-multiple,button#focus-coords,button#focus-init 
 	.checkbox i {
 		left: 22em;
 	}
+
 }
 @media screen and (max-width: 320px) {
 	.total-content {
@@ -2286,5 +2287,39 @@ button#focus-single,button#focus-multiple,button#focus-coords,button#focus-init 
 	}
 	span.color1, span.color2, span.color3, span.color4, span.color5, span.color6, span.color7 {
 		margin: 0 6px;
+	}
+	.dashboard-box {
+		background-color: #2c3e50; /* Tüm kutular ayný renk */
+		color: #fff;
+		border-radius: 8px;
+		padding: 20px;
+		text-align: center;
+		transition: all 0.3s ease-in-out;
+		cursor: pointer;
+	}
+
+		/* Hover (üzerine gelince) efekt */
+		.dashboard-box:hover {
+			background-color: #34495e;
+			transform: scale(1.05);
+		}
+
+	/* Hafif sürekli animasyon (isteðe baðlý) */
+	@keyframes pulse {
+		0% {
+			transform: scale(1);
+		}
+
+		50% {
+			transform: scale(1.02);
+		}
+
+		100% {
+			transform: scale(1);
+		}
+	}
+
+	.dashboard-box.animate {
+		animation: pulse 3s infinite;
 	}
 }

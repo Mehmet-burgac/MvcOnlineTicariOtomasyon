@@ -1,0 +1,76 @@
+﻿@model MvcOnlineTicariOtomasyon.Models.ViewModels.ProductMovementDetailVM
+@using MvcOnlineTicariOtomasyon.Models.Classes;
+@{
+    ViewBag.Title = "Ürün Hareketleri";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h3 class="mb-3">
+    @Model.UrunAdi
+    <small class="text-muted">(@Model.Marka @Model.Model) – @Model.Kategori</small>
+</h3>
+
+<div class="mb-3 d-flex gap-2">
+    <span class="badge bg-success">Giriş: @Model.GirisToplam</span>
+    <span class="badge bg-danger">Çıkış: @Model.CikisToplam</span>
+    <span class="badge bg-secondary">Net: @Model.NetHareket</span>
+</div>
+
+<table class="table  table-bordered">
+    <thead>
+        <tr>
+            <th>Tarih</th>
+            <th>İşlem</th>
+            <th>Giriş Yapan</th>
+            <th>Konum</th>
+            <th>Adet</th>
+            <th>Açıklama</th>
+
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Movements == null || !Model.Movements.Any())
+        {
+            <tr><td colspan="5" class="text-center text-muted">Hareket yok</td></tr>
+        }
+        else
+        {
+            foreach (var h in Model.Movements)
+            {
+                var isGiris = h.Tip == HareketTip.Giris;
+                var rowClass = isGiris ? "table-success" : "table-danger"; // bootstrap renkleri
+                <tr class="@rowClass">
+                    <td>@(h.Tarih.HasValue ? h.Tarih.Value.ToString("dd.MM.yyyy HH:mm") : "-")</td>
+
+                    <td>
+                        @(isGiris ? "Ürün Giriş" : "Ürün Çıkış")
+                    </td>
+                    <td>@h.KullaniciAdi</td>
+                    <td>@h.Konum</td>
+                    <td>@h.Adet</td>
+                    <td>@h.Aciklama</td>
+
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+<a class="btn btn-outline-secondary" href="@Url.Action("Index","Urun")">Listeye Dön</a>
+<a class="btn btn-info"
+   href="@Url.Action("Move", "Urun", new { id = Model.UrunId })">
+    Hareketler
+</a>
+<!-- YENİ: Ürün Giriş -->
+<a class="btn btn-success"
+   href="@Url.Action("ProductEntry", "Urun", new { id = Model.UrunId })">
+    Ürün Giriş
+</a>
+
+
+<a href="@Url.Action("ProductExit", "Urun", new { id = Model.UrunId })"
+   class="btn btn-danger">
+    Ürün Çıkış
+</a>
+
+

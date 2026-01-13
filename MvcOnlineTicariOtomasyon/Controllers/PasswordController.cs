@@ -13,7 +13,7 @@ namespace MvcOnlineTicariOtomasyon.Controllers
        Model1 a = new Model1();
         public ActionResult Index()
         {
-            var degerler = a.Password.ToList();
+            var degerler = a.Password.Where(x => x.Durum == true).ToList();
             return View(degerler);
         }
         [HttpGet]
@@ -26,28 +26,46 @@ namespace MvcOnlineTicariOtomasyon.Controllers
         {
             if (!ModelState.IsValid)
             {
-                return View(d); // Eğer ModelState geçerli değilse, hata mesajlarını View'da gösterecek
+                return View(d);
             }
 
             try
             {
+                d.Durum = true; // Yeni kayıt default aktif
                 a.Password.Add(d);
                 a.SaveChanges();
+
+                TempData["popupTitle"] = "Başarılı";
+                TempData["popupMessage"] = "Parola başarıyla eklendi!";
+                TempData["popupType"] = "success";
+
                 return RedirectToAction("Index");
             }
             catch (Exception ex)
             {
-                // Hata oluşursa bir şeyler yapabilirsin
-                return Content("Hata: " + ex.Message);
+                TempData["popupTitle"] = "Hata";
+                TempData["popupMessage"] = "Hata: " + ex.Message;
+                TempData["popupType"] = "error";
+
+                return RedirectToAction("Index");
             }
         }
+
         public ActionResult PasswordSil(int id)
         {
             var par = a.Password.Find(id);
-            a.Password.Remove(par);
-            a.SaveChanges();
+            if (par != null)
+            {
+                par.Durum = false;
+                a.SaveChanges();
+
+                TempData["popupTitle"] = "Silindi";
+                TempData["popupMessage"] = "Parola başarıyla silindi!";
+                TempData["popupType"] = "warning";
+            }
             return RedirectToAction("Index");
         }
+
         public ActionResult PasswordGetir(int id)
         {
             var pr = a.Password.Find(id);
@@ -74,11 +92,16 @@ namespace MvcOnlineTicariOtomasyon.Controllers
             pr.RadminKullaniciAdi = p.RadminKullaniciAdi;
             pr.RadminSifre = p.RadminSifre;
             pr.Aciklama = p.Aciklama;
-            pr.Durum = p.Durum;
+            pr.Durum = true; // Güncellenince aktif kalsın
 
             try
             {
                 a.SaveChanges();
+
+                TempData["popupTitle"] = "Başarılı";
+                TempData["popupMessage"] = "Parola başarıyla güncellendi!";
+                TempData["popupType"] = "success";
+
                 return RedirectToAction("Index");
             }
             catch (System.Data.Entity.Validation.DbEntityValidationException ex)
@@ -88,7 +111,11 @@ namespace MvcOnlineTicariOtomasyon.Controllers
                     .Select(e => $"Alan: {e.PropertyName}, Hata: {e.ErrorMessage}")
                     .ToList();
 
-                return Content("Veri güncellenirken doğrulama hatası oluştu: " + string.Join(", ", errorMessages));
+                TempData["popupTitle"] = "Hata";
+                TempData["popupMessage"] = "Doğrulama hatası: " + string.Join(", ", errorMessages);
+                TempData["popupType"] = "error";
+
+                return RedirectToAction("Index");
             }
         }
 

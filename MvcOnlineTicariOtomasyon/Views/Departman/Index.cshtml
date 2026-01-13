@@ -1,55 +1,124 @@
 ﻿@using MvcOnlineTicariOtomasyon.Models.Classes
 @model List<Departman>
+
 @{
+    var role = Session["Yetki"]?.ToString();
     ViewBag.Title = "Index";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
+<h2 class="mb-3" style="text-align:left; margin:1rem 0; color:red">DEPARTMAN</h2>
 <br />
+
+<!-- DataTables CSS -->
+<link href="~/Content/DataTables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<link href="~/Content/DataTables/buttons.bootstrap4.min.css" rel="stylesheet" />
+
 <table id="tbl1" class="table table-bordered table-striped">
     <thead>
         <tr>
             <th>ID</th>
-            <th>DEPARTMAN ADI</th>
-            <th>SİL</th>
-            <th>GÜNCELLE</th>
-            <th>DETAY</th>
+            <th>Departman Adı</th>
+            <th>Detay</th>
+            <th>Güncelle</th>
+            <th>Sil</th>
         </tr>
     </thead>
+
+    <tbody>
         @foreach (var k in Model)
         {
             <tr>
+                <td>@k.Departmmanid</td>
+                <td>@k.DepartmanAd</td>
+
                 <td>
-                    @k.Departmmanid
+                    @if (role == "A" || role == "U")
+                    {
+                        <a href="/Departman/DepartmanDetay/@k.Departmmanid"
+                           class="btn btn-success btn-sm">
+                            Detay
+                        </a>
+                    }
                 </td>
 
                 <td>
-                    @k.DepartmanAd
+                    @if (role == "A" || role == "U")
+                    {
+                        <a href="/Departman/DepartmanGetir/@k.Departmmanid"
+                           class="btn btn-warning btn-sm">
+                            Güncelle
+                        </a>
+                    }
                 </td>
-                <td><a href="/Departman/DepartmanSil/@k.Departmmanid" class="btn btn-danger" style="text-align:center">Sil</a></td>
-                <td><a href="/Departman/DepartmanGetir/@k.Departmmanid" class="btn btn-warning" style="text-align:center">Güncelle</a></td>
-                <td><a href="/Departman/DepartmanDetay/@k.Departmmanid" class="btn btn-success" style="text-align:center">Detay</a></td>
 
+                <td>
+                    @if (role == "A" || role == "U")
+                    {
+                        <a href="/Departman/DepartmanSil/@k.Departmmanid"
+                           class="btn btn-danger btn-sm">
+                            Sil
+                        </a>
+                    }
+                </td>
             </tr>
         }
-
+    </tbody>
 </table>
-<a href="/Departman/DepartmanEkle" class="btn btn-info">Departman Ekle</a>
 
+@if (role == "A" || role == "U")
+{
+    <a href="/Departman/DepartmanEkle" class="btn btn-primary mt-2">
+        Departman Ekle
+    </a>
+}
+@section scripts {
 
-<script src="//ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+    <!-- jQuery (TEK KEZ) -->
+    <script src="~/Scripts/jquery-3.6.0.min.js"></script>
 
-<link href="https://cdn.datatables.net/1.10.15/css/dataTables.bootstrap.min.css" rel="stylesheet" />
+    <!-- DataTables JS -->
+    <script src="~/Scripts/DataTables/jquery.dataTables.min.js"></script>
+    <script src="~/Scripts/DataTables/dataTables.bootstrap4.min.js"></script>
 
-<link href="https://cdn.datatables.net/responsive/2.1.1/css/responsive.bootstrap.min.css" rel="stylesheet" />
+    <!-- Buttons (bozulmasın diye bıraktım) -->
+    <script src="~/Scripts/DataTables/dataTables.buttons.min.js"></script>
+    <script src="~/Scripts/DataTables/buttons.bootstrap4.min.js"></script>
+    <script src="~/Scripts/DataTables/jszip.min.js"></script>
+    <script src="~/Scripts/DataTables/pdfmake.min.js"></script>
+    <script src="~/Scripts/DataTables/vfs_fonts.js"></script>
+    <script src="~/Scripts/DataTables/buttons.html5.min.js"></script>
+    <script src="~/Scripts/DataTables/buttons.print.min.js"></script>
 
-<script src="https://cdn.datatables.net/1.10.15/js/jquery.dataTables.min.js"></script>
+    <!-- SweetAlert -->
+    <script src="~/Scripts/sweetalert2.all.min.js"></script>
 
-<script src="https://cdn.datatables.net/1.10.15/js/dataTables.bootstrap4.min.js "></script>
+    <style>
+        #tbl1 th {
+            font-weight: bold !important;
+            text-align: center;
+        }
 
-<script>
+        #tbl1 td {
+            padding: 4px 10px !important;
+            text-align: center;
+        }
 
-    $('#tbl1').dataTable({});
+            #tbl1 td a.btn {
+                padding: 3px 8px !important;
+                font-size: 13px;
+            }
+    </style>
 
-</script>
-
+    <script>
+        $(document).ready(function () {
+            $('#tbl1').DataTable({
+                paging: true,
+                searching: true,
+                ordering: true,
+                info: true,
+                autoWidth: false
+            });
+        });
+    </script>
+}

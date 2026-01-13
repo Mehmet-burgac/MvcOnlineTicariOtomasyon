@@ -6,33 +6,67 @@
 }
 
 <br />
-<h2>ÜRÜNLER</h2>
+
+<h2 class="mb-3" style="text-align:center; margin:1rem 0; color:red">ÜRÜNLER @(string.IsNullOrWhiteSpace(ViewBag.UrunAdi as string) ? "" : " — " + (ViewBag.UrunAdi as string))</h2>
+
+@using (Html.BeginForm("ToplamDesktop", "istatistik", FormMethod.Get))
+{
+    <input type="hidden" name="kategoriAd" value="@(ViewBag.KategoriAd as string)" />
+    @*<div class="form-inline" style="gap:10px">
+        <input type="text"
+               name="urunAdi"
+               value="@(ViewBag.UrunAdi as string)"
+               class="form-control"
+               style="min-width:260px"
+               placeholder="Ürün adı..." />
+        <button type="submit" class="btn btn-danger">Ara</button>
+        <br />
+        <a href="@Url.Action("ToplamDesktop","istatistik")" class="btn btn-outline-secondary">Temizle</a>
+    </div>*@
+}
 <br />
-<table  class="table table-bordered table-striped">
+
+<table id="tbl1" class="table table-bordered table-striped">
     <thead>
         <tr>
-            
             <th>ÜRÜN</th>
             <th>MARKA</th>
             <th>MODEL</th>
-            <th>STOK</th>           
+            <th>STOK</th>
             <th>KATEGORİ</th>
+            <th>SERİ NO</th>
             <th>ÜRÜN ADRES</th>
             <th>GÖRSEL</th>
-
         </tr>
     </thead>
-    @foreach (var u in Model)
-    {
-        <tr>            
-            <td>@u.UrunAdi</td>
-            <td>@u.Marka</td>
-            <td>@u.Model</td>
-            <td>@u.Stok</td>            
-            <td>@u.Kategori.KategoriAd</td>
-            <td>@u.UrunAdres</td>
-            <td>@u.UrunGorsel</td>
-        </tr>
-
-    }
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.UrunAdi</td>
+                <td>@u.Marka</td>
+                <td>@u.Model</td>
+                <td>@u.Stok</td>
+                <td>@(u.Kategori?.KategoriAd ?? "-")</td>
+                <td>@u.SeriNo</td>
+                <td>@u.UrunAdres</td>
+                <td>@u.UrunGorsel</td>
+            </tr>
+        }
+    </tbody>
 </table>
+<script src="//ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+
+<link href="https://cdn.datatables.net/1.10.15/css/dataTables.bootstrap.min.css" rel="stylesheet" />
+
+<link href="https://cdn.datatables.net/responsive/2.1.1/css/responsive.bootstrap.min.css" rel="stylesheet" />
+
+<script src="https://cdn.datatables.net/1.10.15/js/jquery.dataTables.min.js"></script>
+
+<script src="https://cdn.datatables.net/1.10.15/js/dataTables.bootstrap4.min.js "></script>
+
+<script>
+
+    $('#tbl1').dataTable({});
+
+</script>

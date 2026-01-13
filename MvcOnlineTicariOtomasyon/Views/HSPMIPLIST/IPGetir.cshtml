@@ -1,0 +1,42 @@
+﻿@model MvcOnlineTicariOtomasyon.Models.Classes.IPlist
+
+@{
+    ViewBag.Title = "IPGetir";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<br />
+<h2 class="mb-3" style="text-align:center; margin:1rem 0; color:red">IP ADRES GÜNCELLE</h2>
+<br />
+@using (Html.BeginForm("IPGetir", "HSPMIPLIST", FormMethod.Post))
+{
+    @Html.HiddenFor(x => x.ID)
+    @Html.Label("KONUM")
+    @Html.TextBoxFor(x => x.Locations, new { @class = "form-control" })
+    @Html.ValidationMessageFor(x => x.Locations, "", new { @class = "text-danger" })
+    <br />
+    @Html.Label("EKİPMAN ADI")
+    @Html.TextBoxFor(x => x.Equipment_Name, new { @class = "form-control" })
+    @Html.ValidationMessageFor(x => x.Equipment_Name, "", new { @class = "text-danger" })
+
+    <br />
+
+    @Html.Label("IP ADRES")
+    @Html.TextBoxFor(x => x.IP_Adress, new { @class = "form-control" })
+    @Html.ValidationMessageFor(x => x.IP_Adress, "", new { @class = "text-danger" })
+    <br />
+
+    @Html.Label("CİHAZ ADI")
+    @Html.TextBoxFor(x => x.Device_Name, new { @class = "form-control" })
+    @Html.ValidationMessageFor(x => x.Device_Name, "", new { @class = "text-danger" })
+    <br />
+
+    @Html.Label("AÇIKLAMA")
+    @Html.TextBoxFor(x => x.Description, new { @class = "form-control" })
+    <br />
+
+    @Html.Label("VLAN")
+    @Html.TextBoxFor(x => x.VLan_List, new { @class = "form-control" })
+    <br />
+
+    <button type="submit" class="btn btn-success">Kaydet</button>
+}

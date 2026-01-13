@@ -1,46 +1,294 @@
 ﻿@model MvcOnlineTicariOtomasyon.Models.Classes.Urun
-
 @{
     ViewBag.Title = "YeniUrun";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-<br />
-<h2>YeniUrun</h2>
-<br />
+<h2 class="mb-3" style="text-align:center; margin:1rem 0; color:red">Yeni Ürün Ekle</h2>
 
-<form class="form-group" method="post">
+@using (Html.BeginForm("YeniUrun", "Urun", FormMethod.Post,
+        new { enctype = "multipart/form-data", @class = "form-group" }))
+{
+    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+    @Html.AntiForgeryToken()
+
+    @* --- Temel Alanlar --- *@
     @Html.LabelFor(x => x.UrunAdi)
     @Html.TextBoxFor(x => x.UrunAdi, new { @class = "form-control" })
     <br />
+
     @Html.LabelFor(x => x.Marka)
-    @Html.TextBoxFor(x => x.Marka, new { @class = "form-control" })
+    @Html.TextBoxFor(x => x.Marka, new { @class = "form-control", id = "txtMarka", autocomplete = "off" })
+
     <br />
+
     @Html.LabelFor(x => x.Model)
     @Html.TextBoxFor(x => x.Model, new { @class = "form-control" })
     <br />
+
+    @Html.LabelFor(x => x.KritikStok, "Kritik Stok")
+    @Html.TextBoxFor(x => x.KritikStok, new { @class = "form-control", type = "number", min = "0" })
+    <br />
     @Html.LabelFor(x => x.Stok)
-    @Html.TextBoxFor(x => x.Stok, new { @class = "form-control" })
-    @*<br />
-        @Html.LabelFor(x => x.AlisFiyati)
-        @Html.TextBoxFor(x => x.AlisFiyati, new { @class = "form-control" })
-        <br />
-        @Html.LabelFor(x => x.SatisFiyati)
-        @Html.TextBoxFor(x => x.SatisFiyati, new { @class = "form-control" })*@
+    @Html.TextBoxFor(x => x.Stok, new { @class = "form-control", type = "number", min = "0" })
     <br />
-    @Html.LabelFor(x => x.Kategori.KategoriID)
-    @Html.DropDownListFor(x => x.Kategoriid, (List<SelectListItem>)ViewBag.dgr1, new { @class = "form-control" })
-    @*@Html.TextBoxFor(x => x.Kategoriid, new { @class = "form-control" })*@
     <br />
-    @Html.LabelFor(x => x.Durum)
-    @Html.TextBoxFor(x => x.Durum, new { @class = "form-control" })
+    @* --- Kategori (Kademeli seçim) --- *@
+    <label class="form-label">Kategori</label>
+    @Html.HiddenFor(x => x.Kategoriid, new { id = "Kategoriid" })
+    @Html.ValidationMessageFor(x => x.Kategoriid, "", new { @class = "text-danger fw-bold" })
+    <input type="text" id="catPath" class="form-control mb-2" placeholder="Kategori seçilmedi" readonly />
+    <div id="catSelects" class="d-flex flex-wrap gap-2"></div>
+    <small id="catHint" class="text-muted">Önce kök kategoriyi seç.</small>
+    <br />
+    <br />
+    @* --- Konum (Kademeli seçim) --- *@
+    <label class="form-label">Konum</label>
+    @Html.HiddenFor(x => x.LocationId, new { id = "LocationId" })
+    @Html.ValidationMessageFor(x => x.LocationId, "", new { @class = "text-danger fw-bold" })
+    <input type="text" id="locPath" class="form-control mb-2" placeholder="Konum seçilmedi" readonly />
+    <div id="locSelects" class="d-flex flex-wrap gap-2"></div>
+    <small id="locHint" class="text-muted">Önce kök konumu seç.</small>
+    <br />
+    <br />
+
+    <div class="form-check form-check-inline">
+        @Html.LabelFor(x => x.Durum, new { @class = "form-check-label", @for = "chkDurum" })
+        @Html.CheckBoxFor(x => x.Durum, new { @class = "form-check-input", id = "chkDurum" })
+
+    </div>
+
+    <br />
+    <br />
+
+    @Html.LabelFor(x => x.SeriNo)
+    @Html.TextBoxFor(x => x.SeriNo, new { @class = "form-control" })
     <br />
     @Html.LabelFor(x => x.UrunAdres)
     @Html.TextBoxFor(x => x.UrunAdres, new { @class = "form-control" })
     <br />
-    @Html.LabelFor(x => x.UrunGorsel)
-    @Html.TextBoxFor(x => x.UrunGorsel, new { @class = "form-control" })
 
+    @* NOT: UrunGorsel string property; file upload ile bind olmaz. İstersen URL/text olarak kalsın: *@
+    <label>Görsel</label>
+    <input type="file" name="UrunGorselFile" accept="image/*" class="form-control" />
     <br />
-    <button class="btn btn-primary"> Kaydet</button>
-</form>
+
+
+
+    @Html.LabelFor(x => x.Description)
+    @Html.TextAreaFor(x => x.Description, new { @class = "form-control", rows = 3 })
+    <br />
+
+    @* --- Doküman: Tek dosya (DB'ye gider) --- *@
+    <label class="form-label d-block">Doküman <small>(10 MB max • .jpg/.png/.gif/.pdf)</small></label>
+    <input type="file" id="files" name="files" accept=".jpg,.jpeg,.png,.gif,.pdf" hidden />
+    <div id="dropArea" class="dropzone">
+        <div><strong>Drag &amp; drop</strong> tek dosyanı buraya bırak, ya da</div>
+        <button type="button" id="btnPick" class="btn btn-light mt-2">Dosya Seç</button>
+        <div id="fileInfo" class="mt-2 text-muted">Dosya seçilmedi</div>
+    </div>
+
+    <hr />
+    <button class="btn btn-primary">Kaydet</button>
+}
+
+@section Scripts{
+
+    <link rel="stylesheet"
+          href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <script>
+
+          $(function () {
+        $("#txtMarka").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    url: '@Url.Action("MarkaOner", "Urun")',
+                    data: { term: request.term },
+                    success: function (data) {
+                        response(data);
+                    }
+                });
+            },
+            minLength: 1,
+            delay: 200,
+            select: function (event, ui) {
+                $("#txtMarka").val(ui.item.value);
+                return false;
+            }
+        });
+    });
+
+/* ====== KATEGORİ: Kademeli combobox ====== */
+$(function () {
+  var $wrap = $("#catSelects");
+
+  function createSelect(level){
+    var $sel = $('<select class="form-control mb-2"></select>')
+      .attr('data-level', level)
+      .append('<option value="">— Seç —</option>');
+    $wrap.empty().append($sel);
+    $sel.on('change', function(){ onChange($(this)); });
+    return $sel;
+  }
+
+  function setSelection(id){
+    $('#Kategoriid').val(id || '');
+    if(id){
+      $.get('@Url.Action("CatPath","Kategori")', { id:id }, function(p){
+        $('#catPath').val(p || 'Kategori seçilmedi');
+      });
+    } else {
+      $('#catPath').val('Kategori seçilmedi');
+    }
+  }
+
+  function onChange($sel){
+    var id = $sel.val();
+    if(!id){ setSelection(null); return; }
+    setSelection(id);
+
+    $.getJSON('@Url.Action("CatChildren","Kategori")', { parentId:id }, function(kids){
+      if(kids && kids.length){
+        var $next = createSelect(parseInt($sel.data('level'),10)+1);
+        kids.forEach(function(k){ $next.append($('<option/>',{value:k.id, text:k.text})); });
+        $('#catHint').text('Alt kategori seçebilirsiniz.');
+      } else {
+        $wrap.empty();
+        $('#catHint').text('Seçim tamamlandı.');
+      }
+    });
+  }
+
+  function loadRoots(){
+    $.getJSON('@Url.Action("CatRoots","Kategori")', function(roots){
+      var $root = createSelect(0);
+      roots.forEach(function(r){ $root.append($('<option/>',{value:r.id, text:r.text})); });
+      setSelection(null);
+      $('#catHint').text('Kök kategori seçin.');
+    });
+  }
+  loadRoots();
+});
+    /* ====== KONUM: Kademeli combobox ====== */
+$(function () {
+  var $wrap = $("#locSelects");
+
+  function createSelect(level){
+    var $sel = $('<select class="form-control mb-2"></select>')
+      .attr('data-level', level)
+      .append('<option value="">— Seç —</option>');
+    $wrap.empty().append($sel);
+    $sel.on('change', function(){ onChange($(this)); });
+    return $sel;
+  }
+
+  function setSelection(id){
+    $('#LocationId').val(id || '');
+    if(id){
+      $.get('@Url.Action("LocPath","Location")', { id:id }, function(p){
+        $('#locPath').val(p || 'Konum seçilmedi');
+      });
+    } else {
+      $('#locPath').val('Konum seçilmedi');
+    }
+  }
+
+  function onChange($sel){
+    var id = $sel.val();
+    if(!id){ setSelection(null); return; }
+    setSelection(id);
+
+    $.getJSON('@Url.Action("LocChildren","Location")', { parentId:id }, function(kids){
+      if(kids && kids.length){
+        var $next = createSelect(parseInt($sel.data('level'),10)+1);
+        kids.forEach(function(k){ $next.append($('<option/>',{value:k.id, text:k.text})); });
+        $('#locHint').text('Alt konum seçebilirsiniz.');
+      } else {
+        $wrap.empty();
+        $('#locHint').text('Seçim tamamlandı.');
+      }
+    });
+  }
+
+  function loadRoots(){
+    $.getJSON('@Url.Action("LocRoots","Location")', function(roots){
+      var $root = createSelect(0);
+      roots.forEach(function(r){ $root.append($('<option/>',{value:r.id, text:r.text})); });
+      setSelection(null);
+      $('#locHint').text('Kök konum seçin.');
+    });
+  }
+  loadRoots();
+});
+
+    </script>
+
+    <script>
+        /* ====== Drag & Drop: Tek dosya ====== */
+        (function () {
+            var drop = document.getElementById('dropArea');
+            var input = document.getElementById('files');
+            var btn = document.getElementById('btnPick');
+            var info = document.getElementById('fileInfo');
+            var MAX = 10 * 1024 * 1024; // 10 MB
+
+            function setFile(file) {
+                // Sadece tek dosya
+                var dt = new DataTransfer();
+                dt.items.add(file);
+                input.files = dt.files;
+
+                var text = file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+                if (file.size > MAX) text += ' — ⚠ 10 MB sınırı aşıldı!';
+                info.textContent = text;
+            }
+
+            btn.addEventListener('click', function () { input.click(); });
+            input.addEventListener('change', function () {
+                if (this.files && this.files.length) setFile(this.files[0]);
+                else info.textContent = 'Dosya seçilmedi';
+            });
+
+            ['dragenter', 'dragover'].forEach(function (evt) {
+                drop.addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); drop.classList.add('dragover'); }, false);
+            });
+            ['dragleave', 'drop'].forEach(function (evt) {
+                drop.addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); drop.classList.remove('dragover'); }, false);
+            });
+            drop.addEventListener('drop', function (e) {
+                var f = e.dataTransfer.files && e.dataTransfer.files[0];
+                if (f) setFile(f);
+            });
+        })();
+
+    </script>
+
+    <style>
+        .dropzone {
+            border: 2px dashed #d9d9d9;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            background: #fafafa;
+        }
+
+            .dropzone.dragover {
+                border-color: #2c7be5;
+                background: #eef6ff;
+            }
+        /* === Kategori dropdown (dark theme override) === */
+        #catSelects select {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            border: 1px solid #ced4da;
+        }
+
+        #catSelects option {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+        }
+
+    </style>
+}

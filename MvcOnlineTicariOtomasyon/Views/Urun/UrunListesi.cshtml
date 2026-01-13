@@ -16,7 +16,7 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.1.1/css/bootstrap.css">
 
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.10.19/css/dataTables.bootstrap4.min.css">
+    @*<link rel="stylesheet" href="https://cdn.datatables.net/1.10.19/css/dataTables.bootstrap4.min.css">*@
 
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/1.5.2/css/buttons.bootstrap4.min.css">
 
@@ -40,6 +40,7 @@
                 <th>Model</th>
 
                 @*<th>Satış Fiyat</th>*@
+                <th>Açıklama</th>
 
                 <th>Durum</th>
 
@@ -63,11 +64,16 @@
 
                     <td>@x.Marka</td>
 
-                    <td>@x.Stok</td>
+                    <td class="@(x.Stok <= 2 ? "text-danger fw-bold"
+                                : x.Stok <= 4 ? "text-warning fw-bold"
+                                : "text-success fw-bold")">
+                        @x.Stok
+                    </td>
 
                     <td>@x.Model</td>
 
                     @*<td>@x.SatisFiyati</td>*@
+                    <td>@x.Description</td>
 
                     <td>@x.Durum</td>
 

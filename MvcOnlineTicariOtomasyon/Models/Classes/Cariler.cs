@@ -15,22 +15,22 @@ namespace MvcOnlineTicariOtomasyon.Models.Classes
         [Column(TypeName = "Varchar")]
         [StringLength(30,ErrorMessage ="En Fazla 30 Karekte Yazabilirisin")]
 
-        public string CariAd { get; set; }
+        public string CabinetName { get; set; }
         [Column(TypeName = "Varchar")]
         [StringLength(30)]
         [Required (ErrorMessage ="Bu Alan Boş Geçilemez!")]
 
-        public string CariSoyad { get; set; }
+        public string RoomName { get; set; }
         [Column(TypeName = "Varchar")]
         [StringLength(30)]
         
 
-        public string CariSehir { get; set; }
+        public string BuildingName { get; set; }
         [Column(TypeName = "Varchar")]
         [StringLength(30)]
         
 
-        public string CariMail { get; set; }
+        public string Description { get; set; }
 
         public bool Durum {  get; set; }
         public ICollection<SatisHareket> SatisHarekets { get; set; }

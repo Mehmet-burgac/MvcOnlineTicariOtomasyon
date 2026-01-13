@@ -1,27 +1,37 @@
-﻿
-@model MvcOnlineTicariOtomasyon.Models.Classes.Cariler
+﻿@model MvcOnlineTicariOtomasyon.Models.Classes.Cariler
 @{
-    ViewBag.Title = "YeniCari";
+    ViewBag.Title = "Yeni Konum";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-<br />
-<h2>Yeni Cari Sayfası</h2>
-<br />
+<h2 class="mb-3">Yeni Konum</h2>
 
-<form class="form-group" method="post">
-    @Html.LabelFor(x => x.CariAd)
-    @Html.TextBoxFor(x => x.CariAd, new { @class = "form-control" })
-    <br />
-    @Html.LabelFor(x => x.CariSoyad)
-    @Html.TextBoxFor(x => x.CariSoyad, new { @class = "form-control" })
-    <br />
-    @Html.LabelFor(x => x.CariSehir)
-    @Html.TextBoxFor(x => x.CariSehir, new { @class = "form-control" })
-    <br />
-    @Html.LabelFor(x => x.CariMail)
-    @Html.TextBoxFor(x => x.CariMail, new { @class = "form-control" })
-    <br />
-    <button class="btn btn-info">Kaydet</button>
-</form>
+@using (Html.BeginForm("YeniCari", "Cari", FormMethod.Post, new { @class = "form-group" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
 
+    <!-- 1) BİNA -->
+    <label class="form-label">Bina Adı</label>
+    @Html.TextBoxFor(x => x.BuildingName, new { @class = "form-control", maxlength = 30, placeholder = "Örn: HSCCR01" })
+    @Html.ValidationMessageFor(x => x.BuildingName, "", new { @class = "text-danger" })
+    <br />
+
+    <!-- 2) ODA -->
+    <label class="form-label">Oda Adı</label>
+    @Html.TextBoxFor(x => x.RoomName, new { @class = "form-control", maxlength = 30, placeholder = "Örn: SERVER-ROOM" })
+    @Html.ValidationMessageFor(x => x.RoomName, "", new { @class = "text-danger" })
+    <br />
+
+    <!-- 3) KABİNET -->
+    <label class="form-label">Kabinet Adı</label>
+    @Html.TextBoxFor(x => x.CabinetName, new { @class = "form-control", maxlength = 30, placeholder = "Örn: HSPM" })
+    @Html.ValidationMessageFor(x => x.CabinetName, "", new { @class = "text-danger" })
+    <br />
+
+    <label class="form-label">Açıklama</label>
+    @Html.TextBoxFor(x => x.Description, new { @class = "form-control", maxlength = 100 })
+    <br />
+
+    <button type="submit" class="btn btn-info">Kaydet</button>
+}

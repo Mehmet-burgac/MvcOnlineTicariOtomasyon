@@ -1,0 +1,79 @@
+﻿@model IEnumerable<MvcOnlineTicariOtomasyon.Models.Classes.Admin>
+
+@{
+    ViewBag.Title = "Kullanıcı Yönetimi";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+
+<h3 class="text-center text-danger mb-4">Kullanıcı Yönetimi</h3>
+
+<table id="tbl1" class="table table-bordered table-striped " style="margin-top: 20px">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Kullanıcı Adı</th>
+            <th>Yetki</th>
+            <th>Düzenle</th>
+            <th>Sil</th>
+
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.Adminid</td>
+                <td>@u.KullaniciAdi</td>
+                <td>
+                    @if (u.Yetki == "A")
+                    {
+                        <span class="badge badge-danger">Admin</span>
+                    }
+                    else if (u.Yetki == "U")
+                    {
+                        <span class="badge badge-primary">User</span>
+                    }
+                    else if (u.Yetki == "R")
+                    {
+                        <span class="badge badge-secondary">ReadOnly</span>
+                    }
+                </td>
+
+                <td>
+                    <a class="btn btn-sm btn-warning" href="@Url.Action("Edit", "AdminManagement", new { id = u.Adminid })">Düzenle</a>
+                    
+                </td>
+                <td>
+                    <a class="btn btn-sm btn-danger" href="@Url.Action("Delete", "AdminManagement", new { id = u.Adminid })"
+                       onclick="return confirm('Kullanıcıyı silmek istediğinize emin misiniz?');">
+                        Sil
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a class="btn btn-success" href="@Url.Action("Register", "Login")">Yeni Kullanıcı Ekle</a>
+
+<script src="//ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+
+<link href="https://cdn.datatables.net/1.10.15/css/dataTables.bootstrap.min.css" rel="stylesheet" />
+
+<link href="https://cdn.datatables.net/responsive/2.1.1/css/responsive.bootstrap.min.css" rel="stylesheet" />
+
+<script src="https://cdn.datatables.net/1.10.15/js/jquery.dataTables.min.js"></script>
+
+<script src="https://cdn.datatables.net/1.10.15/js/dataTables.bootstrap4.min.js "></script>
+<style>
+    #tbl1 th {
+        font-weight: bold !important;
+    }
+</style>
+<script>
+
+    $('#tbl1').dataTable({});
+
+</script>

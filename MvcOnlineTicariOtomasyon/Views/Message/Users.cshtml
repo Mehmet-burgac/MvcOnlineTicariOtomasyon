@@ -1,0 +1,19 @@
+﻿@model List<MvcOnlineTicariOtomasyon.Models.Classes.Admin>
+
+@{
+    ViewBag.Title = "Users";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h3>Kullanıcılar</h3>
+
+<ul class="list-group">
+    @foreach (var u in Model)
+    {
+        <li class="list-group-item">
+            <a href="@Url.Action("Chat", "Message", new { userId = u.Adminid })">
+                <i class="fa fa-user"></i> @u.KullaniciAdi
+            </a>
+        </li>
+    }
+</ul>
